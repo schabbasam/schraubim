@@ -124,7 +124,7 @@ export component CategorySelect inherits Rectangle {
                     property <int> index: i - 1;
                     height: Theme.control-height;
                     background: index == root.current-index ? Theme.control-pressed
-                              : row-ta.has-hover ? Theme.control-height
+                              : row-ta.has-hover ? Theme.control-hover
                               : transparent;
                     
                     HorizontalLayout {
