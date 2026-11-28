@@ -32,6 +32,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
     app.set_left_column_tasks(ModelRc::from(store.left.clone()));
     app.set_right_column_tasks(ModelRc::from(store.right.clone()));
     app.set_scheduled_tasks(ModelRc::from(store.scheduled.clone()));
+    app.set_categories(ModelRc::from(store.category_items.clone()));
 
     // ---- wiring ----
     handlers::wire_all(&app, store.clone());

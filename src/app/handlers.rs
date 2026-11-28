@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 use slint::{ Color as SlintColor, Model, SharedString, ComponentHandle, Weak };
-use crate::{ Api, DragColors, MainWindow, TaskForm, TaskDraft };
+use crate::{ Api, CategoryItem, DragColors, MainWindow, TaskForm, TaskDraft };
 
 use crate::app::form::build_task;
 use crate::app::layout::*;
@@ -102,13 +102,23 @@ fn resolved_color(hex: &str, default: SlintColor) -> SlintColor {
 
 fn wire_save_task(app: &MainWindow, store: Store, m: UiMetrics) {
     let weak = app.as_weak();
-    app.on_save_task(move |draft| {
+    app.on_save_task(move |mut draft| {
         let Some(app) = weak.upgrade() else { return };
+        if let Some(c) = category_color(&store, draft.category) {
+            draft.color = c.to_hex().into();
+        }
         match build_task(&draft) {
             Ok(task) => on_task_created(&app, &store, draft, &task, m.clone()),
             Err(e)   => set_status(&app, e, true),
         }
     });
+}
+
+fn category_color(store: &Store, id: i32) -> Option<Color> {
+    if id <= 0 { return None; }
+    store.categories.borrow().iter()
+        .find(|c| c.id() == id as u64)
+        .map(|c| c.color())
 }
 
 fn on_task_created(app: &MainWindow, store: &Store, draft: TaskDraft, task: &Task, m: UiMetrics) {
