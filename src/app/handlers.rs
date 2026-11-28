@@ -334,6 +334,13 @@ fn wire_add_category(app: &MainWindow, store: Store) {
 
         match Category::new(name.to_string(), color) {
             Ok(cat) => {
+                let c = cat.color();
+                store.category_items.push(CategoryItem {
+                    id: cat.id() as i32,
+                    name: cat.name().into(),
+                    color: c.to_hex().into(),
+                    color_brush: SlintColor::from_rgb_u8(c.red(), c.green(), c.blue()).into(),
+                });
                 store.categories.borrow_mut().push(cat);
                 set_status(&app, "category created", false);
             }
