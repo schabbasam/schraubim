@@ -10,8 +10,11 @@ component ChannelRow inherits Rectangle {
     
     in property <string> label;
     in property <int> channel-value;
-    in property <brush> track-brush;
+    in property <color> track-color;
     callback edited(int);
+
+    property <brush> gradient: @linear-gradient(
+        90deg, #000000 100%, root.track-color 100%);
 
     HorizontalLayout {
         spacing: Theme.spacing-medium;
@@ -31,7 +34,7 @@ component ChannelRow inherits Rectangle {
             minimum: 0;
             maximum: 255;
             value: root.channel-value;
-            track-brush: root.track-brush;
+            track-brush: root.gradient;
             edited(v) => {
                 root.edited(round(v));
             }
@@ -55,6 +58,7 @@ component ChannelRow inherits Rectangle {
 export component ColorSliders inherits VerticalLayout {
     in-out property <string> hex;
     
+    property <bool> valid: Api.is-valid-hex(root.hex);
     // red
     ChannelRow {
     }
