@@ -1,0 +1,22 @@
+
+import { Theme } from "../theme.slint";
+import { Api } from "../types.slint";
+import { LineEdit } from "line-edit.slint";
+import { ColorSliders } from "color-sliders.slint";
+
+export component ColorPicker inherits Rectangle {
+    in-out property <string> hex;
+
+    // color might be locked if it is set by category
+    in property <bool> locked: false;
+    in property <string> locked-hex;
+
+    property <string> shown: root.locked ? root.locked-hex : root.hex;
+    property <brush> fill: Api.is-valid-hex(root.shown)
+        ? Api.hex-to-color(root.shown) : Theme.control-bg;
+
+    height: Theme.control-height;
+
+    popup := PopupWindow {
+    }
+}
