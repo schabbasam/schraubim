@@ -4,4 +4,48 @@ import { CategoryItem } from "../types.slint";
 
 export component CategorySelect inherits Rectangle {
 
+    // ---- properties and callbacks ----
+    in property <[CategoryItem]> model;
+    in-out property <int> current-index: -1; // -1 means no category
+
+    in property <string> placeholder: "no category";
+    in property <bool> enabled: true;
+    
+    out property <bool> has-hover: ta.has-hover;
+    callback selected(int);
+
+    // ---- functions ----
+    function select(index: int) {
+        if index == root.current-index { return; }
+        root.current-index = index;
+        root.selected(index);
+    }
+
+    function step(delta: int) {
+        root.select(clamp(
+            root.current-index + delta,
+            -1,root.model.length - 1
+        ));
+    }
+    
+    // ---- looks and stuff ----
+    height: Theme.control-height;
+
+    border-radius: Theme.radius-small;
+    border-width: Theme.border-width;
+    border-color: !enabled ? Theme.control-disabled
+                : has-hover ? Theme.control-hover
+                : Theme.control-bg;
+
+    background: !enabled ? Theme.control-disabled
+              : has-hover ? Theme.control-hover
+              : Theme.control-bg;
+    
+    animate border-color { duration: Theme.anim-fast; }
+    animate background { duration: Theme.anim-fast; }
+    
+
+    ta := TouchArea {
+        
+    }
 }
