@@ -1,20 +1,23 @@
 import { Theme } from "../theme.slint";
-import { TaskDraft } from "../types.slint";
+import { TaskDraft, CategoryItem } from "../types.slint";
 
 import { CheckBox } from "../widgets/checkbox.slint";
 import { Button } from "../widgets/button.slint";
 import { SpinBox } from "../widgets/spin-box.slint";
 import { LineEdit } from "../widgets/line-edit.slint";
 import { ColorPicker } from "../widgets/color-picker.slint";
+import { CategorySelect } from "../widgets/category-select.slint";
 
 export component TaskAttributes inherits Rectangle {
+
+    in property <[CategoryItem]> categories;
 
     // ---- input values ----
     in-out property <string> title-input: "";
     in-out property <string> description-input: "";
     in-out property <int> duration-input: 0;
     in-out property <string> recurrence-input: "";
-    in-out property <string> category-input: "";
+    in-out property <int> category-index: -1;
     in-out property <string> color-input: "";
     in-out property <bool> completed-input: false;
 
@@ -47,7 +50,7 @@ export component TaskAttributes inherits Rectangle {
     changed description-input   => { root.input-changed(); }
     changed duration-input      => { root.input-changed(); }
     changed recurrence-input    => { root.input-changed(); }
-    changed category-input      => { root.input-changed(); }
+    changed category-index      => { root.input-changed(); }
     changed color-input         => { root.input-changed(); }
     changed completed-input     => { root.input-changed(); }
     
@@ -146,12 +149,18 @@ export component TaskAttributes inherits Rectangle {
 
                 }
 
-                // 5. color
-                ColorPicker {
-                    hex <=> root.color-input;
+                // 5. category
+                CategorySelect {
+                    model: root.categories;
+                    current-index <=> root.category-index;
                 }
             
-                // 6. category
+                // 6. color
+                ColorPicker {
+                    hex <=> root.color-input;
+                    locked: root.category-index >= 0;
+                    locked-hex: root.categories[root.category-index].color;
+                }
 
                 // 7. recurrence
                 
@@ -199,7 +208,8 @@ export component TaskAttributes inherits Rectangle {
                             description:    root.description-input,
                             duration:       root.duration-input,
                             recurrence:     root.recurrence-input,
-                            category:       root.category-input,
+                            category: root.category-index >= 0
+                                ? root.categories[root.category-index].id : 0,
                             color:          root.color-input,
                             completed:      root.completed-input,
                         });
