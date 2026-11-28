@@ -32,6 +32,7 @@ component ChannelRow inherits Rectangle {
             maximum: 255;
             value: root.channel-value;
             track-brush: root.track;
+            change-on-hover: false;
             edited(v) => {
                 root.edited(round(v));
             }
