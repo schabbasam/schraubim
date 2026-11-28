@@ -99,6 +99,67 @@ export component CategorySelect inherits Rectangle {
     }
 
     popup := PopupWindow {
+        x: 0px;
+        y: -self.height - Theme.spacing-small;
+        width: root.width;
+        height: // maximum of 6 categories shown at a time
+            min(root.model.length + 1, 6) * Theme.control-height
+            + 2 * Theme.border-width;
+        close-policy: PopupClosePolicy.close-on-click-outside;
 
+        Rectangle {
+            background: Theme.surface-raised;
+            border-width: Theme.border-width;
+            border-color: Theme.border;
+            border-radius: Theme.radius-medium;
+        }
+
+        Flickable {
+            content-height: (root.model.length + 1) * Theme.control-height;
+
+            VerticalLayout {
+                width: root.width;
+
+                for i in root.model.length + 1 : Rectangle {
+                    property <int> index: i - 1;
+                    height: Theme.control-height;
+                    background: index == root.current-index ? Theme.control-pressed
+                              : row-ta.has-hover ? Theme.control-height
+                              : transparent;
+                    
+                    HorizontalLayout {
+                        padding-left: Theme.spacing-medium;
+                        spacing: Theme.spacing-medium;
+
+                        if index >= 0 : Rectangle {
+                            width: 12px;
+                            Rectangle {
+                                y: (parent.height - self.height) / 2;
+                                width: 12px;
+                                height: 12px;
+                                border-radius: 6px;
+                                background: root.model[index].color-brush;
+                            }
+                        }
+
+                        Text {
+                            text: index < 0 ? root.placeholder : root.model[index].name;
+                            color: index < 0 ? Theme.foreground-muted : Theme.foreground;
+                            font-size: Theme.font-size-medium;
+                            font-weight: Theme.font-weight-normal;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+
+                    row-ta := TouchArea {
+                        clicked => {
+                            root.select(index);
+                            popup.close();
+                        }
+                    }
+                }
+            }
+        }
     }
 }
