@@ -51,5 +51,10 @@ export global Api {
     // -> insertion index in the full list
     callback panel-slot-index(int, length, int, length, int) -> int;
 
+    // functions for color processing
     pure callback calculate-drag-colors(color) -> DragColors;
+
+    pure callback rgb-to-hex(int, int, int) -> string;
+    pure callback hex-to-color(string) -> color;
+    pure callback is-valid-hex(string) -> bool;
 }

@@ -146,6 +146,7 @@ fn wire_api(app: &MainWindow, store: Store, m: UiMetrics) {
     wire_preview_start(&api, store.clone());
     wire_panel_slot_index(&api, store, m);
     wire_drag_color_calculation(&api);
+    wire_color_helpers(&api);
 }
 
 fn wire_converters(api: &Api) {
@@ -191,6 +192,27 @@ fn wire_drag_color_calculation(api: &Api) {
     api.on_calculate_drag_colors(|original| {
         let (preview, border) = calculate_drag_colors(original);
         DragColors { preview, border }
+    });
+}
+
+fn wire_color_helpers(api: &Api) {
+    api.on_rgb_to_hex(|r, g, b| {
+        Color::new(
+            r.clamp(0, 255) as u8,
+            g.clamp(0, 255) as u8,
+            b.clamp(0, 255) as u8,
+        ).to_hex().into() // convert into SharedString
+    });
+
+    api.on_hex_to_color(|hex| {
+        match Color::from_hex(&hex) {
+            Ok(c)   => SlintColor::from_rgb_u8(c.red(), c.green(), c.blue()),
+            Err(_)  => SlintColor::from_rgb_u8(0, 0, 0), // use black as fallback
+        }
+    });
+
+    api.on_is_valid_hex(|hex| {
+        Color::from_hex(&hex).is_ok()
     });
 }
 
