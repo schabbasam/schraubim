@@ -7,17 +7,47 @@ import { Slider } from "slider.slint";
 import "../assets/fonts/FreeMono.otf";
 
 component ChannelRow inherits Rectangle {
+    
+    in property <string> label;
+    in property <int> channel-value;
+    in property <brush> track-brush;
+    callback edited(int);
+
     HorizontalLayout {
-        
+        spacing: Theme.spacing-medium;
+
         // label
         Text {
+            width: 12px;
+            text: root.label;
+            font-size: Theme.font-size-medium;
+            font-weight: Theme.font-weight-normal;
+            color: Theme.foreground-muted;
+            vertical-alignment: center;
         }
 
         Slider {
+            horizontal-stretch: 1;
+            minimum: 0;
+            maximum: 255;
+            value: root.channel-value;
+            track-brush: root.track-brush;
+            edited(v) => {
+                root.edited(round(v));
+            }
         }
 
         // value
         Text {
+            width: 28px;
+            text: root.channel-value;
+            color: Theme.foreground;
+            font-size: Theme.font-size-small;
+            font-weight: Theme.font-weight-normal;
+            font-family: "Free Mono";
+
+            vertical-alignment: center;
+            horizontal-alignment: right;
         }
     }
 }
