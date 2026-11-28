@@ -33,6 +33,8 @@
 - put the timer and stuff that are currently in lib.rs into a fitting place, that was just temporary
 - use an svg for the lock icon
 - sort the widgets folder into subfolders, if possible. it is very full already
+- replace all fixed sizes with adjustable properties, if possible and if it makes sense
+- in all color textedit inputs, make the # at the beginning "undeletable" and change the max-length to 6
 
 ## notes
 - somehow the text is ok now, it isnt blurry

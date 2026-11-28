@@ -39,7 +39,7 @@ export component TopBar inherits Rectangle {
                 text: "New category";
                 clicked => {
                     root.category-name = "";
-                    root.category-color = "";
+                    root.category-color = "#FFFFFF"; // default is white
                     category-popup.show();
                 }
             }
@@ -87,9 +87,8 @@ export component TopBar inherits Rectangle {
     category-popup := PopupWindow {
         x: Theme.spacing-medium;
         y: root.height;
-        width: 240px;
+        width: 260px;
         height: self.preferred-width;
-        
         close-policy: PopupClosePolicy.close-on-click-outside;
 
         Rectangle {
@@ -102,19 +101,31 @@ export component TopBar inherits Rectangle {
         VerticalLayout {
             padding: Theme.spacing-medium;
             spacing: Theme.spacing-medium;
+            alignment: start;
             
+            Text {
+                text: "New category";
+                color: Theme.foreground;
+                font-size: Theme.font-size-large;
+                font-weight: Theme.font-weight-medium;
+            }
+
             cat-name := LineEdit {
                 text <=> root.category-name;
                 placeholder-text: "Category Name";
                 max-length: 20;
             }
 
+            ColorSliders {
+                hex <=> root.category-color;
+            }
+            
             cat-color := LineEdit {
                 text <=> root.category-color;
                 placeholder-text: "#RRGGBB";
                 max-length: 7;
             }
-
+            
             HorizontalLayout {
                 spacing: Theme.spacing-medium;
 
