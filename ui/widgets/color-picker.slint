@@ -26,7 +26,7 @@ export component ColorPicker inherits Rectangle {
             width: Theme.control-height;
             background: root.fill;
 
-            border-rdius: Theme.radius-small;
+            border-radius: Theme.radius-small;
             border-width: Theme.border-width;
             border-color: (prev-ta.has-hover && !root.locked)
                 ? Theme.border-focus : Theme.border;
@@ -35,8 +35,59 @@ export component ColorPicker inherits Rectangle {
                 clicked =>  { popup.show(); }
             }
         }
+
+        if root.locked : Rectangle {
+            horizontal-stretch: 1;
+            background: Theme.control-disabled;
+
+            border-radius: Theme.radius-small;
+            border-width: Theme.border-width;
+            border-color: Theme.border-disabled;
+
+            Text {
+                x: Theme.spacing-medium;
+                text: root.locked-hex;
+                font-size: Theme.font-size-medium;
+                color: Theme.foreground-muted;
+                vertical-alignment: center;
+            }
             
+            // lock icon
+            Rectangle {
+                x: parent.width - self.width - theme.spacing-medium;
+                y: (parent.height - self.height) / 2;
+                width: 10px;
+                height: 14px;
+                
+                // shackle
+                Rectangle {
+                    x: 1px;
+                    width: 8px;
+                    height: 9px;
+                    border-width: 2px;
+                    border-color: Theme.foreground-muted;
+                    border-radius: 4px;
+                }
+
+                // body
+                Rectangle {
+                    y: 6px;
+                    height: 8px;
+                    background: Theme.foreground-muted;
+                    border-radius: 1px;
+                }
+            }
+        }
+
+        if !root.locked : LineEdit {
+            horizontal-stretch: 1;
+            placeholder-text: "#RRGGBB";
+            max-length: 7;
+            text <=> root.hex;
+        }
+    }
 
     popup := PopupWindow {
+        
     }
 }
