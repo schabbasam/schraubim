@@ -10,11 +10,8 @@ component ChannelRow inherits Rectangle {
     
     in property <string> label;
     in property <int> channel-value;
-    in property <color> track-color;
+    in property <brush> track;
     callback edited(int);
-
-    property <brush> gradient: @linear-gradient(
-        90deg, #000000 100%, root.track-color 100%);
 
     HorizontalLayout {
         spacing: Theme.spacing-medium;
@@ -34,7 +31,7 @@ component ChannelRow inherits Rectangle {
             minimum: 0;
             maximum: 255;
             value: root.channel-value;
-            track-brush: root.gradient;
+            track-brush: root.track;
             edited(v) => {
                 root.edited(round(v));
             }
@@ -59,15 +56,50 @@ export component ColorSliders inherits VerticalLayout {
     in-out property <string> hex;
     
     property <bool> valid: Api.is-valid-hex(root.hex);
+    property <color> current: root.valid ? Api.hex-to-color(root.hex) : #000000;
+    property <int> r: root.current.red;
+    property <int> g: root.current.green;
+    property <int> b: root.current.blue;
+
+    spacing: Theme.spacing-small;
+
+    function set-rgb(new-r: int, new-g: int, new-b: int) {
+        root.hex = Api.rgb-to-hex(new-r, new-g, new-b);
+    }
+
     // red
     ChannelRow {
+        label: "R";
+        channel-value: root.r;
+        track: @linear-gradient(
+            90deg, rgb(0, root.g, root.b), rgb(255, root.g, root.b)
+        );
+        edited(v) => {
+            root.set-rgb(v, root.g, root.b);
+        }
     }
 
     // green
     ChannelRow {
+        label: "G";
+        channel-value: root.g;
+        track: @linear-gradient(
+            90deg, rgb(root.r, 0, root.b), rgb(root.r, 255, root.b)
+        );
+        edited(v) => {
+            root.set-rgb(root.r, v, root.b);
+        }
     }
 
     // blue
     ChannelRow {
+        label: "B";
+        channel-value: root.b;
+        track: @linear-gradient(
+            90deg, rgb(root.r, root.b, 0), rgb(root.r, root.b, 255)
+        );
+        edited(v) => {
+            root.set-rgb(root.r, root.g, v);
+        }
     }
 }
