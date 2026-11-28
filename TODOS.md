@@ -32,6 +32,7 @@
 - a little button in the top bar that reorganizes the TaskPanel columns to use the least height (distributes evenly)
 - put the timer and stuff that are currently in lib.rs into a fitting place, that was just temporary
 - use an svg for the lock icon
+- sort the widgets folder into subfolders, if possible. it is very full already
 
 ## notes
 - somehow the text is ok now, it isnt blurry
