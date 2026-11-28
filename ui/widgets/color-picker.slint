@@ -17,6 +17,26 @@ export component ColorPicker inherits Rectangle {
 
     height: Theme.control-height;
 
+    HorizontalLayout {
+        spacing: Theme.spacing-medium;
+
+        // preview
+        Rectangle {
+            // make it a square
+            width: Theme.control-height;
+            background: root.fill;
+
+            border-rdius: Theme.radius-small;
+            border-width: Theme.border-width;
+            border-color: (prev-ta.has-hover && !root.locked)
+                ? Theme.border-focus : Theme.border;
+            prev-ta := TouchArea {
+                enabled: !root.locked;
+                clicked =>  { popup.show(); }
+            }
+        }
+            
+
     popup := PopupWindow {
     }
 }
