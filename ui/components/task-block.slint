@@ -10,6 +10,7 @@ export component TaskBlock inherits Rectangle {
 
     callback resize-pointer(bool, length);
     callback resize-finished(int, int, int); // id, start-minute, duration
+    callback edit-requested(int); // id
 
     // ---- resize things ----
     property <bool> resizing: false;
@@ -182,6 +183,9 @@ export component TaskBlock inherits Rectangle {
                         && event.button == PointerEventButton.right
                         && root.resizing {
                     root.finish-resize();
+                } else if event.kind == PointerEventKind.up
+                        && event.button == PointerEventButton.left {
+                    root.edit-requested(root.task-id);
                 }
             }
 
