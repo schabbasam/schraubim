@@ -20,7 +20,7 @@ export component Slider inherits Rectangle {
     callback edited(float);
     
     out property <float> displayed-value: root.value;
-    animate displayed-value { duration: Theme.anim-fast; easing: ease-out; }
+    animate displayed-value { duration: Theme.anim-very-fast; easing: ease-out-expo; }
 
     property <length> handle-size: 12px;
     

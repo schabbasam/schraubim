@@ -11,7 +11,7 @@ export struct TaskForm {
     description:    string,
     duration:       int,
     recurrence:     string,
-    category:       string,
+    category:       int, // the category id
     color:          string,
     color-brush:    color,
     completed:      bool,
@@ -23,15 +23,23 @@ export struct TaskDraft {
     description:    string,
     duration:       int,
     recurrence:     string,
-    category:       string,
+    category:       int,
     color:          string,
     completed:      bool,
+}
+
+export struct CategoryItem {
+    id:           int,
+    name:         string,
+    color:        string,
+    color-brush:  brush,
 }
 
 export struct DragColors {
     preview: color,
     border: color,
 }
+
 export global DragState {
     in-out property <int> id: 0;
     in-out property <int> duration: 60;

@@ -10,6 +10,7 @@
 - the slider functions well, but doesnt look good. i cant seem to find the right colors (also for hover)
     - all in all the slider.slint definitely needs a clean up
     - maybe i need to reuse the drag preview color parsing to create adjusted on hover track-brush colors.
+- find proper animation for the slider that feels responsive and good
 
 ## future features
 - Category
@@ -21,10 +22,6 @@
     /ui/assets/icons/
     - dropdown selection menu for the category, for that also create a custom perfectly fitting widget like the
     ones in ui/widgets, and make them toggle through the categories with mouse wheel
-- Color
-    - there should be a better color picker, for example a popup with sliders for r, g, b
-    - it should change automatically to the color of the category and stay locked, if a category is selected
-    - a little locked icon with a lock should show if the color is unchangable because there is a category selected
 - edit mode
     - should load the attributes of a task if clicked on
     - uncollapse the attributes panel if it isnt already
@@ -34,6 +31,7 @@
     - the default duration should be the text set in the duration input spinbox by default
 - a little button in the top bar that reorganizes the TaskPanel columns to use the least height (distributes evenly)
 - put the timer and stuff that are currently in lib.rs into a fitting place, that was just temporary
+- use an svg for the lock icon
 
 ## notes
 - somehow the text is ok now, it isnt blurry
