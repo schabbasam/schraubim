@@ -54,7 +54,7 @@ export component ColorPicker inherits Rectangle {
             
             // lock icon
             Rectangle {
-                x: parent.width - self.width - theme.spacing-medium;
+                x: parent.width - self.width - Theme.spacing-medium;
                 y: (parent.height - self.height) / 2;
                 width: 10px;
                 height: 14px;
@@ -88,6 +88,23 @@ export component ColorPicker inherits Rectangle {
     }
 
     popup := PopupWindow {
-        
+        x: 0px;
+        y: -self.height - Theme.spacing-small; // opens upwards
+        width: root.width;
+        height: 2 * Theme.spacing-medium + sliders.preferred-height;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+
+        Rectangle {
+            background: Theme.surface-raised;
+            border-width: Theme.border-width;
+            border-color: Theme.border;
+            border-radius: Theme.radius-medium;
+        }
+        VerticalLayout {
+            padding: Theme.spacing-medium;
+            sliders := ColorSliders {
+                hex <=> root.hex;
+            }
+        }
     }
 }
