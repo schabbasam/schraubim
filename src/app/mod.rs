@@ -4,3 +4,4 @@ pub mod handlers;
 pub mod layout;
 pub mod store;
 pub mod visuals;
+pub mod clock;
