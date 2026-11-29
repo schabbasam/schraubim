@@ -125,6 +125,7 @@ export component TaskPanel inherits Rectangle {
     Flickable {
         y: 0px;
         height: root.pills-height;
+        width: root.width - Theme.scrollbar-width;
         content-width: pills.preferred-width;
 
         pills := HorizontalLayout {
@@ -148,6 +149,7 @@ export component TaskPanel inherits Rectangle {
     fl := Flickable {
         y: root.pills-height;
         height: root.height - root.pills-height;
+        width: root.width - Theme.scrollbar-width;
         interactive: false;
 
         HorizontalLayout {
@@ -182,6 +184,7 @@ export component TaskPanel inherits Rectangle {
 
     drop := DropArea {
         height: root.height - root.pills-height;
+        width: root.width - Theme.scrollbar-width;
         y: root.pills-height;
 
         can-drop(event) => {
