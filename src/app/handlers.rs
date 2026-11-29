@@ -26,6 +26,7 @@ pub fn wire_all(app: &MainWindow, store: Store) {
     wire_add_category   (app, store.clone());
     wire_edit_task      (app, store.clone());
     wire_cancel_edit    (app, store.clone());
+    wire_balance_panel  (app, store.clone(), m.clone());
 }
 
 
@@ -479,3 +480,10 @@ fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: Slint
 }
 
 
+// ---- balance columns ----
+
+fn wire_balance_panel(app: &MainWindow, store: Store, m: UiMetrics) {
+    app.on_balance_panel(move || {
+        store.balance_columns(m.hour_height(), m.min_height());
+    });
+}

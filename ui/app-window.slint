@@ -36,6 +36,7 @@ export component MainWindow inherits Window {
 
     callback prev-week();
     callback next-week();
+    callback balance-panel();
 
     in-out property <int> week-offset: 0;
     in-out property <[string]> day-labels;
@@ -108,6 +109,9 @@ export component MainWindow inherits Window {
                 }
                 next-week => {
                     root.next-week();
+                }
+                balance-panel => {
+                    root.balance-panel();
                 }
             }
 
