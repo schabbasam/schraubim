@@ -28,7 +28,7 @@ export component TopBar inherits Rectangle {
             spacing: Theme.spacing-medium;
 
             Button {
-                width: 140px;
+                width: Theme.button-width-wide;
                 text: "New category";
                 clicked => {
                     category-popup.open();
@@ -36,7 +36,7 @@ export component TopBar inherits Rectangle {
             }
 
             Button {
-                width: 100px;
+                width: Theme.button-width;
                 text: "Settings";
                 clicked => {
                     root.open-settings();
@@ -50,9 +50,9 @@ export component TopBar inherits Rectangle {
             }
 
             Slider {
-                width: 140px;
+                width: Theme.slider-width;
                 minimum: Theme.min-hour-height / 1px;
-                maximum: 120;
+                maximum: Theme.max-hour-height / 1px;
                 value: Theme.hour-height / 1px;
                 edited(v) => {
                     Theme.hour-height = v * 1px;

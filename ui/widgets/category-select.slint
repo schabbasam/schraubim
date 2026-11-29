@@ -50,13 +50,13 @@ export component CategorySelect inherits Rectangle {
         spacing: Theme.spacing-medium;
 
         if root.current-index >= 0 : Rectangle {
-            width: 12px;
+            width: Theme.dot-size;
             
             Rectangle {
                 y: (parent.height - self.height) / 2;
-                width: 12px;
-                height: 12px;
-                border-radius: 6px;
+                width: Theme.dot-size;
+                height: Theme.dot-size;
+                border-radius: Theme.dot-size / 2;
                 background: root.model[root.current-index].color-brush;
             }
         }
@@ -132,12 +132,12 @@ export component CategorySelect inherits Rectangle {
                         spacing: Theme.spacing-medium;
 
                         if index >= 0 : Rectangle {
-                            width: 12px;
+                            width: Theme.dot-size;
                             Rectangle {
                                 y: (parent.height - self.height) / 2;
-                                width: 12px;
-                                height: 12px;
-                                border-radius: 6px;
+                                width: Theme.dot-size;
+                                height: Theme.dot-size;
+                                border-radius: Theme.dot-size / 2;
                                 background: root.model[index].color-brush;
                             }
                         }

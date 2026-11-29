@@ -18,7 +18,7 @@ export component TimeAxis inherits Rectangle {
             + root.scroll-y + Theme.control-height + 2 * Theme.border-width;
 
         // make the marks for hours bigger
-        width: self.hour ? 12px : 6px; 
+        width: self.hour ? Theme.tick-major : Theme.tick-minor; 
         height: Theme.border-width;
         background: self.hour ? Theme.foreground-muted : Theme.border;
     }
@@ -29,8 +29,8 @@ export component TimeAxis inherits Rectangle {
         y: round(h * Theme.hour-height / 1px) * 1px + root.scroll-y
             - self.height / 2 + Theme.control-height + 2 * Theme.border-width;
 
-        width: parent.width - 16px; // left of the longest stick
-        height: 16px;
+        width: parent.width - Theme.tick-major - Theme.spacing-small; // left of the longest stick
+        height: Theme.control-height / 2;
 
         horizontal-alignment: right;
         vertical-alignment: center;

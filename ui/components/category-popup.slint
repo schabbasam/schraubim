@@ -20,8 +20,8 @@ export component CategoryPopup inherits Rectangle {
     popup := PopupWindow {
         x: Theme.spacing-medium;
         y: root.height;
-        width: 260px;
-        height: 250px;
+        width: Theme.popup-width;
+        height: popup-layout.preferred-height;
         close-policy: PopupClosePolicy.close-on-click-outside;
 
         Rectangle {
@@ -31,7 +31,7 @@ export component CategoryPopup inherits Rectangle {
             border-radius: Theme.radius-medium;
         }
 
-        VerticalLayout {
+        popup-layout := VerticalLayout {
             padding: Theme.spacing-medium;
             spacing: Theme.spacing-medium;
             alignment: start;
@@ -48,7 +48,7 @@ export component CategoryPopup inherits Rectangle {
                 }
 
                 Rectangle {
-                    width: 20px;
+                    width: Theme.icon-slot;
                     Image {
                         source: @image-url("../assets/icons/x.svg");
                         colorize: Theme.foreground-muted;

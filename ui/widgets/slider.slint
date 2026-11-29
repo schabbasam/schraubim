@@ -22,7 +22,7 @@ export component Slider inherits Rectangle {
     out property <float> displayed-value: root.value;
     animate displayed-value { duration: Theme.anim-very-fast; easing: ease-out-expo; }
 
-    property <length> handle-size: 12px;
+    property <length> handle-size: Theme.dot-size;
     
     // this is the horizontal distaance the handle's center can move
     // basically, the handle center moves between handle-size/2 and width - handle-size/2
