@@ -3,7 +3,7 @@
 
 ## problems (not all of these are more important than future features right now)
 - animations are a little ungood (look at the comment in task-panel.slint); low priority
-- scrollbar
+-- scrollbar
     - window width resize has strange "steps" and the left space goes to scroll bar in week view
     - that doesnt look good, should be smooth if possible
     - scrollbar in taskpanel should have its own space instead of being crammed into the spacing
@@ -12,7 +12,7 @@
     - maybe i need to reuse the drag preview color parsing to create adjusted on hover track-brush colors.
 - find proper animation for the slider that feels responsive and good
 - time axis marks dont align with resize and postion steps of TaskBlocks even though they are both 10min steps
-- category selector popup content is bigger than frame and spills out of border (!)
+-- category selector popup content is bigger than frame and spills out of border (!)
 
 ## future features
 - Recurrence (later)
@@ -27,8 +27,9 @@
     - inactive pills have: border color = font color = category color, and background is dark or something
     - active pill has: background = category color, text and border are normal
     - important: the text should always be good to read
-    - text should be bigger and bolder
-- update README
+    -- text should be bigger and bolder
+-- update README 
+-- compile and test the web preview
 
 ## very distant future features
 - also add a month view, like a standard calendar, and briefly show the names and color of the tasks in them (maybe scrollable)
