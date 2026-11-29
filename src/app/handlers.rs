@@ -143,6 +143,7 @@ fn on_task_created(app: &MainWindow, store: &Store, draft: TaskDraft, task: &Tas
         id:             task.id() as i32,
         title:          draft.title,
         column:         0,
+        week:           0,
         start_minute:   0,
         min_start:      0,
         max_end:        DAY_MINUTES,
@@ -192,11 +193,11 @@ fn wire_converters(api: &Api) {
 }
 
 fn wire_preview_start(api: &Api, store: Store) {
-    api.on_preview_start(move |id, col, wish| {
+    api.on_preview_start(move |id, col, week, wish| {
         let Some((_, _, form)) = store.find_task(id) else { return -1 };
         let dur = normalize_duration(form.duration);
         let wish = wish.clamp(0, DAY_MINUTES - dur);
-        find_free_start(&store.scheduled, id, col, dur, wish).unwrap_or(-1)
+        find_free_start(&store.scheduled, id, col, week, dur, wish).unwrap_or(-1)
     });
 }
 
@@ -282,8 +283,9 @@ fn move_to_calendar(app: &MainWindow, store: &Store, id: i32, col: i32, start: i
 
     let dur = normalize_duration(form.duration);
     let wish = start.clamp(0, DAY_MINUTES - dur);
+    let week = app.get_week_offset();
 
-    let Some(free) = find_free_start(&store.scheduled, id, col, dur, wish) else {
+    let Some(free) = find_free_start(&store.scheduled, id, col, week, dur, wish) else {
         set_status(app, "no free space on that day", true);
         return;
     };
@@ -291,6 +293,7 @@ fn move_to_calendar(app: &MainWindow, store: &Store, id: i32, col: i32, start: i
     form.column         = col;
     form.start_minute   = free;
     form.duration       = dur;
+    form.week           = week;
     
     // if task already exists in scheduled
     if Rc::ptr_eq(src, &store.scheduled) {
