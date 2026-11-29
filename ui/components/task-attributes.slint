@@ -143,7 +143,7 @@ export component TaskAttributes inherits Rectangle {
                     }
 
                     SpinBox {
-                        step-size: 5;
+                        step-size: Theme.resize-step;
                         maximum: root.max-duration;
                         value <=> root.duration-input;
                     }
@@ -230,19 +230,6 @@ export component TaskAttributes inherits Rectangle {
                     }
                 }
             }
-        }
-
-        // ---- status message ----
-
-        Text {
-            visible: root.status-message != "";
-            vertical-alignment: center;
-            horizontal-alignment: center;
-            text: root.status-message;
-            
-            color: root.is-error ? Theme.danger : Theme.success;
-            font-size: Theme.font-size-medium;
-            font-weight: Theme.font-weight-normal;
         }
     }
 }

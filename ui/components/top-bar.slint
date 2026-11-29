@@ -9,25 +9,21 @@ export component TopBar inherits Rectangle {
     in property <string> date-text;
     in property <string> time-text;
     in property <string> week-text;
+    
+    in property <string> status-message;
+    in property <bool> is-error;
 
     in-out property <string> category-name;
     in-out property <string> category-color;
 
     callback add-category(string, string); // name, color hex
     callback open-settings();
+    callback prev-week();
+    callback next-week();
 
     height: Theme.control-height + 2 * Theme.spacing-medium + 2 * Theme.border-width;
     background: Theme.surface;
-
-    Text {
-        text: "Schraubim";
-        color: Theme.foreground;
-        font-size: Theme.font-size-medium;
-        font-weight: Theme.font-weight-bold;
-
-        horizontal-alignment: center;
-        vertical-alignment: center;
-    }
+    
     
     VerticalLayout {
         HorizontalLayout {
@@ -67,19 +63,43 @@ export component TopBar inherits Rectangle {
                     Theme.hour-height = v * 1px;
                 }
             }
-
-            Rectangle {
+            
+            // status message
+            Text {
                 horizontal-stretch: 1;
+                text: root.status-message;
+                color: root.is-error ? Theme.danger : Theme.success;
+                font-size: Theme.font-size-medium;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                overflow: elide;
             }
 
+            Button {
+                min-width: 0px;
+                width: Theme.control-height;
+                text: "<";
+                clicked => {
+                    root.prev-week();
+                }
+            }
             Text {
-                text: root.week-text
-                    + " | " + root.date-text
-                    + " | " + root.time-text;
+                text: root.week-text + " | "
+                    + root.date-text + " | "
+                    + root.time-text;
                 color: Theme.foreground;
                 font-size: Theme.font-size-medium;
                 vertical-alignment: center;
             }
+            Button {
+                min-width: 0px;
+                width: Theme.control-height;
+                text: ">";
+                clicked => {
+                    root.next-week();
+                }
+            }
+
         }
         HorizontalBorder {}
     }

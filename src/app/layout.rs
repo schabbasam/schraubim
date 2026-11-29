@@ -3,7 +3,7 @@ use slint::{ Model, VecModel };
 use crate::TaskForm;
 
 pub const DAY_MINUTES: i32 = 1440;
-pub const STEP: i32 = 15;
+pub const STEP: i32 = 10;
 pub const DEFAULT_DURATION: i32 = 60;
 
 pub fn normalize_duration(d: i32) -> i32 {
@@ -14,7 +14,6 @@ pub fn normalize_duration(d: i32) -> i32 {
     ((d + STEP - 1) / STEP * STEP).clamp(STEP, DAY_MINUTES) // clamp(min, max)
 }
 
-// >>>> this function is probably obsolete
 // insert a y-coordinate where you want to put the task
 // returns the index where the new item should be
 pub fn insertion_index(col: &VecModel<TaskForm>, y: f32, hour_h: f32, min_h: f32, gap: f32) -> usize {
