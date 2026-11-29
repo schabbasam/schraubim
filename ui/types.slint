@@ -57,9 +57,9 @@ export global Api {
     // id, column, week, wished start minute -> real start minute or -1 if busy
     callback preview-start(int, int, int, int) -> int;
 
-    // col, content-y, current index, extra height currently inserted, dragged task id
+    // col, content-y, current index, extra height currently inserted, dragged task id, filter
     // -> insertion index in the full list
-    callback panel-slot-index(int, length, int, length, int) -> int;
+    callback panel-slot-index(int, length, int, length, int, int) -> int;
 
     // functions for color processing
     pure callback calculate-drag-colors(color) -> DragColors;

@@ -191,7 +191,8 @@ export component TaskPanel inherits Rectangle {
                 event.position.y - fl.content-y,
                 root.slot-index,
                 root.extra,
-                DragState.id
+                DragState.id,
+                root.filter
             );
             return event.proposed-action;
         }
