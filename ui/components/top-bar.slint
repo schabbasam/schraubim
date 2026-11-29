@@ -4,6 +4,7 @@ import { Button } from "../widgets/button.slint";
 import { LineEdit } from "../widgets/line-edit.slint";
 import { Slider } from "../widgets/slider.slint";
 import { ColorSliders } from "../widgets/color-sliders.slint";
+import "../assets/fonts/FreeMono.otf";
 
 export component TopBar inherits Rectangle {
     in property <string> date-text;
@@ -70,7 +71,8 @@ export component TopBar inherits Rectangle {
                 text: root.status-message;
                 color: root.is-error ? Theme.danger : Theme.success;
                 font-size: Theme.font-size-medium;
-                horizontal-alignment: right;
+                font-weight: Theme.font-weight-bold;
+                horizontal-alignment: center;
                 vertical-alignment: center;
                 overflow: elide;
             }
@@ -88,6 +90,7 @@ export component TopBar inherits Rectangle {
                     + root.time-text;
                 color: Theme.foreground;
                 font-size: Theme.font-size-medium;
+                font-family: "Free Mono";
                 vertical-alignment: center;
             }
             Button {
