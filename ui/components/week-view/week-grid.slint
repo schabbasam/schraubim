@@ -19,6 +19,9 @@ export component WeekGrid inherits VerticalLayout {
     out property <length> content-height: fl.content-height;
     out property <length> view-height: fl.height;
 
+    in property <[string]> day-labels;
+    in property <int> today-column;
+
     function place(id: int, col: int, y: length) {
         root.task-placed(
             id,
