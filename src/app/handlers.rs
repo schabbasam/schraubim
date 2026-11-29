@@ -22,8 +22,10 @@ pub fn wire_all(app: &MainWindow, store: Store) {
     wire_api            (app, store.clone(), m.clone());
     wire_task_placed    (app, store.clone());
     wire_task_resized   (app, store.clone());
-    wire_task_to_panel  (app, store.clone(), m);
+    wire_task_to_panel  (app, store.clone());
     wire_add_category   (app, store.clone());
+    wire_edit_task      (app, store.clone());
+    wire_cancel_edit    (app, store.clone());
 }
 
 
@@ -301,7 +303,7 @@ fn resize(store: &Store, id: i32, start: i32, dur: i32) {
 
 // ---- drag into task panel column ----
 
-fn wire_task_to_panel(app: &MainWindow, store: Store, m: UiMetrics) {
+fn wire_task_to_panel(app: &MainWindow, store: Store) {
     app.on_task_to_panel(move |id, col, at| {
         move_to_panel(&store, id, col, at.max(0) as usize);
     });
@@ -348,3 +350,22 @@ fn wire_add_category(app: &MainWindow, store: Store) {
         }
     });
 }
+
+
+// ---- edit mode ----
+
+fn wire_edit_task(app: &MainWindow, store: Store) {
+    let weak = app.as_weak();
+    app.on_edit_task(move |id| {
+         
+    });
+}
+
+fn wire_cancel_edit(app: &MainWindow, store: Store) {
+    let weak = app.as_weak();
+    app.on_cancel_edit(move || {
+
+    });
+}
+
+
