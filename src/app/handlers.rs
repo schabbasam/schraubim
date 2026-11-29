@@ -110,7 +110,13 @@ fn wire_save_task(app: &MainWindow, store: Store, m: UiMetrics) {
             draft.color = c.to_hex().into();
         }
         match build_task(&draft) {
-            Ok(task) => on_task_created(&app, &store, draft, &task, m.clone()),
+            Ok(task) => {
+                if store.editing.get() != 0 {
+                    apply_edit(&app, &store, &draft, m.default_color());
+                } else {
+                    on_task_created(&app, &store, draft, &task, m.clone());
+                }
+            }
             Err(e)   => set_status(&app, e, true),
         }
     });
@@ -354,10 +360,30 @@ fn wire_add_category(app: &MainWindow, store: Store) {
 
 // ---- edit mode ----
 
+fn category_index(store: &Store, id: i32) -> i32 {
+    store.category_item.iter()
+        .position(|c| c.id == id)
+        .map(|i| i as i32)
+        .unwrap_or(-1)
+}
+
 fn wire_edit_task(app: &MainWindow, store: Store) {
     let weak = app.as_weak();
     app.on_edit_task(move |id| {
-         
+        let Some(app) = weak.upgrade() else { return };
+        let Some((_, _, form)) = store.find_task(id) else { return };
+
+        store.editing.set(id);
+        app.set_title_input(form.title.clone());
+        app.set_description_input(form.description.clone());
+        app.set_duration_input(form.duration);
+        app.set_color_input(form.color.clone());
+        app.set_category_index(category_index(&store, form.category));
+        app.set_completed_input(form.completed);
+
+        app.set_attributes_collapsed(false);
+        app.set_edit_mode(true);
+        set_status(&app, "", true);
     });
 }
 
@@ -366,6 +392,11 @@ fn wire_cancel_edit(app: &MainWindow, store: Store) {
     app.on_cancel_edit(move || {
 
     });
+}
+
+fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: SlintColor) {
+    let id = store.editing.get();
+    
 }
 
 
