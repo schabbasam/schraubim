@@ -64,12 +64,15 @@ export component TaskBlock inherits Rectangle {
 
     // change opacity and border when dragged
     opacity: da.dragging ? 0.55 : 1.0;
-    border-width: da.dragging ? Theme.focus-ring-width : 0px;
-    border-color: DragState.colors.border;
+    border-width: Theme.border-width * 2;
+    border-color: da.dragging ? DragState.colors.border : root.edge;
     animate opacity { duration: Theme.anim-fast; }
     
     property <color> text-color: self.background.to-oklch().lightness > 0.6
         ? Theme.background : Theme.foreground;
+    
+    property <color> edge: form.color-brush.to-oklch().lightness > 0.6
+        ? form.color-brush.darker(0.3) : form.color-brush.brighter(0.4);
 
     function begin-resize(from-top: bool, pointer-y: length) {
         root.resizing = true;
@@ -116,15 +119,15 @@ export component TaskBlock inherits Rectangle {
         visible: root.resizing && root.resize-from-top;
         y: 0px;
         width: 100%;
-        height: Theme.focus-ring-width;
-        background: Theme.accent-hover;
+        height: Theme.border-width * 3;
+        background: root.text-color;
     }
     Rectangle {
         visible: root.resizing && !root.resize-from-top;
         y: parent.height - self.height;
         width: 100%;
-        height: Theme.focus-ring-width;
-        background: Theme.accent-hover;
+        height: Theme.border-width * 3;
+        background: root.text-color;
     }
 
     // ---- text ----
