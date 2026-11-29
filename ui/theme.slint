@@ -59,18 +59,31 @@ export global Theme {
     // ---- task block ----
     in-out property <length> hour-height:           50px;
     in-out property <length> task-block-min-height: 40px;
+
+    // ---- proportions ----
+    in-out property <length> min-hour-height: 30px;
+    out property <brush> today-tint:    #7c72e81c; // half transparent
+    out property <brush> popup-border:  #9289f5; 
+    out property <length> popup-border-width: 2px;
     
     in-out property <length> window-width: 1280px;
     out property <length> time-axis-width: 48px;
     out property <length> scrollbar-width: 8px;
+    
+    // 18 borders because 14 for columns + 2 leading + 2 for scrollbar
     out property <length> task-block-width: max(60px, floor(
         (window-width - time-axis-width - scrollbar-width
-            - 3 * spacing-medium - 16 * border-width) / 9 / 1px) * 1px);
-            // 16 borders because 14 for columns + 2 for the leading one
+            - 3 * spacing-medium - 18 * border-width) / 9 / 1px) * 1px
+    );
+
+    out property <length> width-leftover: max(0px,
+        window-width - time-axis-width - scrollbar-width
+        - 3 * spacing-medium - 18 * border-width - 9 * task-block-width
+    );
     out property <length> panel-width: task-block-width * 2 + spacing-medium * 3;
 
     // ---- misc ----
-    out property <int> resize-step:     10;
+    in property <int> resize-step:     10;
     out property <length> column-width: task-block-width + 2 * border-width;
     out property <length> scroll-edge:  50px;
     out property <length> scroll-speed: 12px;
