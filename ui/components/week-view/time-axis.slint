@@ -14,7 +14,8 @@ export component TimeAxis inherits Rectangle {
     for n in 24 * root.ticks : Rectangle {
         property <bool> hour: mod(n, root.ticks) == 0;
         x: parent.width - self.width;
-        y: n * (Theme.hour-height / root.ticks) + root.scroll-y + Theme.control-height;
+        y: round(n * Theme.hour-height / root.ticks / 1px) * 1px
+            + root.scroll-y + Theme.control-height + 2 * Theme.border-width;
 
         // make the marks for hours bigger
         width: self.hour ? 12px : 6px; 
@@ -25,7 +26,8 @@ export component TimeAxis inherits Rectangle {
     // the time text
     for h in 24 : Text {
         x: 0px;
-        y: h * Theme.hour-height + root.scroll-y - self.height / 2 + Theme.control-height;
+        y: round(h * Theme.hour-height / 1px) * 1px + root.scroll-y
+            - self.height / 2 + Theme.control-height + 2 * Theme.border-width;
 
         width: parent.width - 16px; // left of the longest stick
         height: 16px;

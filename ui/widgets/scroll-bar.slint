@@ -3,6 +3,7 @@ import { Theme } from "../theme.slint";
 export component ScrollBar inherits Rectangle {
     in property <length> content-height;
     in property <length> view-height;
+    in property <bool> flush-right: false;
     in-out property <length> offset; // content-y, never below zero
 
     property <length> max-scroll: max(0px, root.content-height - root.view-height);
@@ -15,7 +16,7 @@ export component ScrollBar inherits Rectangle {
 
     Rectangle {
         x: 1px;
-        width: parent.width - 2px;
+        width: root.flush-right ? parent.width - 1px : parent.width - 2px;
         height: root.thumb-height;
         y: root.max-scroll > 0px
             ? (root.height - self.height) * (- root.offset / root.max-scroll)
