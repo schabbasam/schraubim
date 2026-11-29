@@ -20,11 +20,7 @@
     - this needs to be more thought trough, i just know that this feature should be implemented at some point
 - sort the widgets folder into subfolders, if possible. it is very full already
 - little pills or tabs in TaskPanel on top to sort/filter after categories
-- border for popups, and heading + X icon for color popup too (the color picker as well!)
-- make the gradient of color sliders adjust in real time while dragging instead of only updating at mouse release
-- slider handle and its hover oclor should match with the scrollbars style (or the other way around)
 - add icons if possible, and make the time displayed in scheduled TaskBlocks more interesting (icons, cool unique font or something very creative but still functional)
-- the colors for the borders and resize handles on the TaskBlocks are still not good.
 - make the focus and hover look for IconButton and all other widgets look the same with the same border, animation, color and background
 
 ## very distant future features

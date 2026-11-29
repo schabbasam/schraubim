@@ -14,6 +14,25 @@ it disappears slowly
 and dont look good at all
 */
 
+component Pill inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    callback clicked();
+
+    height: Theme.control-height * 0.75;
+    width: label.preferred-width + 2 * Theme.spacing-large;
+    border-radius: self.height / 2;
+    background: root.active ? Theme.accent
+        : ta.has-hover ? Theme.control-hover
+        : Theme.control-bg;
+
+    label := Text {
+    }
+
+    ta := TouchArea {
+    }
+}
+
 component Placeholder inherits Rectangle {
     in property <bool> shown;
     width: Theme.task-block-width;

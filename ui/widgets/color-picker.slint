@@ -76,7 +76,7 @@ export component ColorPicker inherits Rectangle {
         x: 0px;
         y: -self.height - Theme.spacing-small; // opens upwards
         width: root.width;
-        height: 2 * Theme.spacing-medium + sliders.preferred-height;
+        height: 3 * Theme.spacing-medium + Theme.control-height / 2 + sliders.preferred-height;
         close-policy: PopupClosePolicy.close-on-click-outside;
 
         Rectangle {
@@ -87,6 +87,27 @@ export component ColorPicker inherits Rectangle {
         }
         VerticalLayout {
             padding: Theme.spacing-medium;
+            spacing: Theme.spacing-medium;
+
+            HorizontalLayout {
+                height: Theme.control-height / 2;
+                Text {
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    text: "Color";
+                    color: Theme.foreground;
+                    font-size: Theme.font-size-large;
+                    font-weight: Theme.font-weight-medium;
+                }
+                Rectangle {
+                    width: Theme.icon-slot;
+                    Image {
+                        source: @image-url("../assets/icons/x.svg");
+                        colorize: Theme.foreground-muted;
+                    }
+                    TouchArea { clicked => { popup.close(); } }
+                }
+            }
             sliders := ColorSliders {
                 hex <=> root.hex;
             }
