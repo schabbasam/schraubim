@@ -27,8 +27,19 @@ export component MainWindow inherits Window {
     callback task-resized(int, int, int);
     callback task-to-panel(int, int, int);
     callback save-task(TaskDraft);
+    callback edit-requested(int);
+    callback cancel-edit();
     callback add-category(string, string);
     callback open-settings();
+
+    // task attributes input
+    in-out property <string> title-input;
+    in-out property <string> description-input;
+    in-out property <int> duration-input;
+    in-out property <string> color-input;
+    in-out property <int> category-index: -1;
+    in-out property <bool> completed-input;
+    in-out property <bool> attributes-collapsed;
 
     in-out property <[TaskForm]> scheduled-tasks;
     in-out property <[CategoryItem]> categories;
@@ -96,6 +107,9 @@ export component MainWindow inherits Window {
                         dropped-here(id, col, y) => {
                             root.task-to-panel(id, col, y);
                         }
+                        edit-requested(id) => {
+                            root.edit-requested(id);
+                        }
                     }
 
                     TaskAttributes {
@@ -103,14 +117,24 @@ export component MainWindow inherits Window {
 
                         save-task(draft) => { root.save-task(draft); }
                         input-changed => { root.status-message = ""; }
-                        
+                        cancel-edit() => { root.cancel-edit(); }
+
                         edit-mode <=> root.edit-mode;
                         status-message <=> root.status-message;
                         is-error <=> root.is-error;
+                        collapsed <=> root.attributes-collapsed;
 
                         max-title <=> root.max-title;
                         max-description <=> root.max-description;
                         max-duration <=> root.max-duration;
+
+                        title-input <=> root.title-input;
+                        description-input <=> root.description-input;
+                        duration-input <=> root.duration-input;
+                        color-input <=> root.color-input;
+                        category-index <=> root.category-index;
+                        completed-input <=> root.completed-input;
+
                     }
                 }
 

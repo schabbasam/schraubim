@@ -69,6 +69,7 @@
 - settings popup with every setting
 - feature tour on first start
 - multiple language support (english and german)
+- idk how its called but these little texts when you keep hovering a ui element
 
 ## notes
 - somehow the text is ok now, it isnt blurry
