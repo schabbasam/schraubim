@@ -32,7 +32,8 @@ component PanelColumn inherits VerticalLayout {
     in property <bool> dragging;
     in property <length> box-height;
     in property <length> extra;
-    
+    callback edit-requested(int);
+
     // spacing lives inside sells so collapsed cells leave no gap
     spacing: 0px;
     alignment: start;
@@ -53,6 +54,9 @@ component PanelColumn inherits VerticalLayout {
         tb := TaskBlock {
             form: task;
             y: parent.height - self.height - Theme.spacing-medium;
+            edit-requested(id) => {
+                root.edit-requested(id);
+            }
         }
     }
     
@@ -75,6 +79,7 @@ export component TaskPanel inherits Rectangle {
     in-out property <[TaskForm]> right-column;
     
     callback dropped-here(int, int, int); // id, column 0 or 1, insertion index
+    callback edit-requested(int);
 
     background: Theme.surface;
     vertical-stretch: 1;
@@ -101,6 +106,9 @@ export component TaskPanel inherits Rectangle {
                 dragging: drop.has-drag;
                 box-height: root.box-height;
                 extra: root.extra;
+                edit-requested(id) => {
+                    root.edit-requested(id);
+                }
             }
 
             PanelColumn {
@@ -109,6 +117,9 @@ export component TaskPanel inherits Rectangle {
                 dragging: drop.has-drag;
                 box-height: root.box-height;
                 extra: root.extra;
+                edit-requested(id) => {
+                    root.edit-requested(id);
+                }
             }
         }
     }
