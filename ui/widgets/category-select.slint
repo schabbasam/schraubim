@@ -118,7 +118,10 @@ export component CategorySelect inherits Rectangle {
             content-height: (root.model.length + 1) * Theme.control-height;
 
             VerticalLayout {
-                width: root.width;
+                width: root.width - 2 * Theme.popup-border-width;
+                height: root.height - 2 * Theme.popup-border-width;
+                x: Theme.popup-border-width;
+                y: Theme.popup-border-width;
 
                 for i in root.model.length + 1 : Rectangle {
                     property <int> index: i - 1;
