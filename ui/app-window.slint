@@ -6,7 +6,7 @@ import { TaskForm, TaskDraft, CategoryItem, Api } from "types.slint";
 import { WeekView } from "components/week-view/week-view.slint";
 
 export { TaskForm, TaskDraft, CategoryItem }
-export { Api }
+export { Api, Theme }
 
 
 export component MainWindow inherits Window {
@@ -26,11 +26,20 @@ export component MainWindow inherits Window {
     callback task-placed(int, int, int);
     callback task-resized(int, int, int);
     callback task-to-panel(int, int, int);
+    
+    callback add-category(string, string);
+    callback open-settings();
+    
     callback save-task(TaskDraft);
     callback edit-task(int);
     callback cancel-edit();
-    callback add-category(string, string);
-    callback open-settings();
+
+    callback prev-week();
+    callback next-week();
+
+    in-out property <int> week-offset: 0;
+    in-out property <[string]> day-labels;
+    in-out property <int> today-column: -1;
 
     // task attributes input
     in-out property <string> title-input;
@@ -85,11 +94,20 @@ export component MainWindow inherits Window {
                 time-text: root.time-text;
                 week-text: root.week-text;
 
+                status-message: root.status-message;
+                is-error: root.is-error;
+
                 add-category(name, color) => {
                     root.add-category(name, color);
                 }
                 open-settings => {
                     root.open-settings();
+                }
+                prev-week => {
+                    root.prev-week();
+                }
+                next-week => {
+                    root.next-week();
                 }
             }
 
@@ -140,6 +158,8 @@ export component MainWindow inherits Window {
 
                 WeekView {
                     scheduled-tasks <=> root.scheduled-tasks;
+                    day-labels: root.day-labels;
+                    today-column: root.today-column;
 
                     task-placed(id, col, min) => {
                         root.task-placed(id, col, min);
