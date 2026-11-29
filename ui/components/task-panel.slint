@@ -1,6 +1,6 @@
 import { Theme } from "../theme.slint";
 import { TaskBlock } from "task-block.slint";
-import { TaskForm, Api, DragState } from "../types.slint";
+import { TaskForm, Api, DragState, CategoryItem } from "../types.slint";
 import { ScrollBar } from "../widgets/scroll-bar.slint";
 
 /* 
@@ -27,10 +27,15 @@ component Pill inherits Rectangle {
         : Theme.control-bg;
 
     label := Text {
+        text: root.text;
+        color: root.active ? Theme.on-accent : Theme.foreground;
+        font-size: Theme.font-size-small;
+        
+        horizontal-alignment: center;
+        vertical-alignment: center;
     }
 
-    ta := TouchArea {
-    }
+    ta := TouchArea { clicked => { root.clicked(); } }
 }
 
 component Placeholder inherits Rectangle {
@@ -51,6 +56,7 @@ component PanelColumn inherits VerticalLayout {
     in property <bool> dragging;
     in property <length> box-height;
     in property <length> extra;
+    in property <int> filter: 0;
     callback edit-requested(int);
 
     // spacing lives inside sells so collapsed cells leave no gap
@@ -58,7 +64,8 @@ component PanelColumn inherits VerticalLayout {
     alignment: start;
 
     for task[i] in root.tasks : Rectangle {
-        property <bool> hidden: root.dragging && task.id == DragState.id;
+        property <bool> hidden: (root.dragging && task.id == DragState.id)
+            || (root.filter != 0 && task.category != root.filter);
         property <length> gap: root.slot == i ? root.extra : 0px;
 
         clip: true;
@@ -96,6 +103,10 @@ component PanelColumn inherits VerticalLayout {
 export component TaskPanel inherits Rectangle {
     in-out property <[TaskForm]> left-column;
     in-out property <[TaskForm]> right-column;
+
+    in property <[CategoryItem]> categories;
+    property <int> filter: 0; // 0 = all
+    property <length> pills-height: Theme.control-height + Theme.spacing-medium;
     
     callback dropped-here(int, int, int); // id, column 0 or 1, insertion index
     callback edit-requested(int);
