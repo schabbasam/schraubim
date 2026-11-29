@@ -97,7 +97,7 @@ export component ColorSliders inherits VerticalLayout {
         label: "B";
         channel-value: root.b;
         track: @linear-gradient(
-            90deg, rgb(root.r, root.b, 0), rgb(root.r, root.b, 255)
+            90deg, rgb(root.r, root.g, 0), rgb(root.r, root.b, 255)
         );
         edited(v) => {
             root.set-rgb(root.r, root.g, v);

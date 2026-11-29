@@ -18,6 +18,9 @@ export component IconButton inherits Rectangle {
     width: Theme.control-height;
     height: Theme.control-height;
 
+    animate background { duration: Theme.anim-fast; }
+    animate border-color { duration: Theme.anim-fast; }
+
     Image {
         source: root.icon;
         colorize: Theme.foreground;
@@ -49,7 +52,6 @@ export component IconButton inherits Rectangle {
     // tooltip needs to be above TouchArea or it won't work
     if root.tooltip != "" : Tooltip {
         Rectangle {
-            x: 0; y: 0;
             background: Theme.background;
             border-radius: Theme.radius-small;
             border-width: Theme.border-width;
