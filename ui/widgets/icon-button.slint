@@ -2,8 +2,66 @@
 import { Theme } from "../theme.slint";
 
 export component IconButton inherits Rectangle {
-    in property <string> icon;
-    in property <string> title;
+    in property <image> icon;
+    in property <string> tooltip: "";
+    callback clicked();
 
-    
+    background: ta.pressed ? Theme.accent-pressed 
+              : ta.has-hover ? Theme.control-hover
+              : Theme.control-bg;
+
+    border-radius: Theme.radius-small;
+    border-width: Theme.border-width;
+    border-color: Theme.border;
+
+    width: Theme.control-height;
+    height: Theme.control-height;
+
+    Image {
+        source: root.icon;
+        colorize: Theme.foreground;
+        width: Theme.icon-slot;
+        height: Theme.icon-slot;
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+    }
+
+    // focus ring
+    Rectangle {
+        visible: ta.has-hover;
+        
+        border-radius: root.border-radius + Theme.focus-ring-width;
+        border-width: Theme.focus-ring-width;
+        border-color: Theme.border-focus;
+        background: transparent;
+        
+        x: - Theme.focus-ring-width; 
+        y: - Theme.focus-ring-width;
+        width: parent.width + 2 * Theme.focus-ring-width;
+        height: parent.height + 2 * Theme.focus-ring-width;
+    }
+
+    if root.tooltip != "" : Tooltip {
+        Rectangle {
+            background: Theme.background;
+            border-radius: Theme.radius-small;
+            border-width: Theme.border-width;
+            border-color: Theme.border;
+            
+            // I have to use a layout just for the padding
+            HorizontalLayout {
+                padding: Theme.spacing-small;
+                Text {
+                    text: root.tooltip;
+                    color: Theme.foreground-muted;
+                    font-size: Theme.font-size-small;
+                    font-weight: Theme.font-weight-normal;
+                }
+            }
+        }
+    }
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
 }
