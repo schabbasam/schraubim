@@ -76,6 +76,7 @@ Note: the builds don't work right now, but it doesn't matter because it was just
 I will fix that later when it is important. 
 
 You can just look at the web preview. It is pretty much the exact same thing right now, it's just that the performance might not be as smooth.
+Important: Currently, the web preview does not adjust to the browser screen. You may have to zoom via your browser setting to see the whole app.
 
 ## Building from Source
 

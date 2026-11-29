@@ -13,8 +13,11 @@ export component MainWindow inherits Window {
     title: "Schraubim";
     background: Theme.background;
 
-    min-width: 700px;
+    min-width: 850px;
     min-height: 400px;
+    
+    preferred-width: 1280px;
+    preferred-height: 800px;
     
     init => {
         Theme.window-width = root.width;
