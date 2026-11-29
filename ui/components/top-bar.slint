@@ -3,6 +3,7 @@ import { Theme, HorizontalBorder } from "../theme.slint";
 import { Button } from "../widgets/button.slint";
 import { Slider } from "../widgets/slider.slint";
 import { CategoryPopup } from "category-popup.slint";
+import { IconButton } from "../widgets/icon-button.slint";
 import "../assets/fonts/FreeMono.otf";
 
 export component TopBar inherits Rectangle {
@@ -28,45 +29,23 @@ export component TopBar inherits Rectangle {
             padding: Theme.spacing-medium;
             spacing: Theme.spacing-medium;
 
-            Rectangle {
-                height: Theme.control-height;
-                width: Theme.control-height;
-                background: balance-ta.has-hover ? Theme.control-hover : Theme.control-bg;
-                Image {
-                    source: @image-url("../assets/icons/scale.svg");
-                    colorize: Theme.foreground;
-                }
-                balance-ta := TouchArea {
-                    clicked => { root.balance-panel(); }
-                }
-                Tooltip {
-                    Rectangle {
-                        background: Theme.background;
-                        border-width: Theme.border-width;
-                        border-color: Theme.border;
-                        border-radius: Theme.radius-small;
-                        Text {
-                            text: "balance columns";
-                            color: Theme.foreground;
-                        }
-                    }
-                }
+            IconButton {
+                icon: @image-url("../assets/icons/scale.svg");
+                tooltip: "balance columns";
+                clicked => { root.balance-panel(); }
             }
 
-            Button {
-                width: Theme.button-width-wide;
-                text: "New category";
-                clicked => {
-                    category-popup.open();
-                }
+            IconButton {
+                icon: @image-url("../assets/icons/folder-plus.svg");
+                tooltip: "add category";
+                clicked => { category-popup.open(); }
             }
-
-            Button {
-                width: Theme.button-width;
-                text: "Settings";
-                clicked => {
-                    root.open-settings();
-                }
+            
+            // does nothing right now
+            IconButton {
+                icon: @image-url("../assets/icons/settings.svg");
+                tooltip: "settings";
+                clicked => { root.open-settings(); }
             }
 
             Text {
@@ -97,13 +76,12 @@ export component TopBar inherits Rectangle {
                 overflow: elide;
             }
 
-            Button {
-                width: Theme.control-height;
-                text: "<";
-                clicked => {
-                    root.prev-week();
-                }
+            IconButton {
+                icon: @image-url("../assets/icons/calendar-arrow-left.svg");
+                tooltip: "previous week";
+                clicked => { root.prev-week(); }
             }
+
             Text {
                 text: root.week-text + " | "
                     + root.date-text + " | "
@@ -113,12 +91,11 @@ export component TopBar inherits Rectangle {
                 font-family: "Free Mono";
                 vertical-alignment: center;
             }
-            Button {
-                width: Theme.control-height;
-                text: ">";
-                clicked => {
-                    root.next-week();
-                }
+
+            IconButton {
+                icon: @image-url("../assets/icons/calendar-arrow-right.svg");
+                tooltip: "next week";
+                clicked => { root.next-week(); }
             }
 
         }
