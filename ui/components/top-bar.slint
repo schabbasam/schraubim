@@ -28,6 +28,19 @@ export component TopBar inherits Rectangle {
             padding: Theme.spacing-medium;
             spacing: Theme.spacing-medium;
 
+            Rectangle {
+                height: Theme.control-height;
+                width: Theme.control-height;
+                background: balance-ta.has-hover ? Theme.control-hover : Theme.control-bg;
+                Image {
+                    source: @image-url("../assets/icons/scale.svg");
+                    colorize: Theme.foreground;
+                }
+                balance-ta := TouchArea {
+                    clicked => { root.balance-panel(); }
+                }
+            }
+
             Button {
                 width: Theme.button-width-wide;
                 text: "New category";
