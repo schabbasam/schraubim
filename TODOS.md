@@ -14,43 +14,28 @@
 - time axis marks dont align with resize and postion steps of TaskBlocks even though they are both 10min steps
 
 ## future features
-- Category (later, will take long)
-    - add a little icon selector and save it (kinda big addition, will take some time),
-    i mean a little icon rectangle and when you click on it a popup menu appears where you can search
-    a selection of icons and select it, the icons are monocolered and adjust to the background of the category/task
-    and make the logic so that if it just uses all the icons with their names from a fixed directory, for example
-    /ui/assets/icons/
-- Recurrence (also later)
+- Recurrence (later)
     - in task attributes, a little section with selectable days for a week, and something like "repeat every x weeks/days", im not sure how to design the ui
     - automatically create the tasks on the days of the recurrence when planned, and make them all change at the same time if one gets changed (for example resize or repositioning)
     - this needs to be more thought trough, i just know that this feature should be implemented at some point
-- proper weekday names + date for the columns in weekview and slightly highlight the current day
-- little buttons on the top bar (left and right) to move to next/previous week
-- edit mode
-    - should load the attributes of a task if clicked on
-    - uncollapse the attributes panel if it isnt already
-    - all the rust logic
-- duration
-    - increments should be standardized and fixed in a variable, standard should be 10min
-    - the default duration should be the text set in the duration input spinbox by default
 - a little button in the top bar that reorganizes the TaskPanel columns to use the least height (distributes evenly)
-- put the timer and stuff that are currently in lib.rs into a fitting place, that was just temporary
-- use an svg for the lock icon
 - sort the widgets folder into subfolders, if possible. it is very full already
 - replace all fixed sizes with adjustable properties, if possible and if it makes sense (high priority!)
-- in all color textedit inputs, make the # at the beginning "undeletable" and change the max-length to 6
-- display the category (with icon later) in the TaskBlock, only if enough space
 - little pills or tabs in TaskPanel on top to sort/filter after categories
-- put the status message somewhere with more visibility, but somewhere where it doesnt get covered by open popups
-- color preview in category creation popup
-- maybe outsource the category creation popup into an own file
-- borders for TaskBlocks, adjusted after their color (including the resize handle color)
-- make the popups stand out a little more so you see that it is an open popup,
-  for example with very noticable borders, and also a little x in the corner to close it
 - make the task-block-width adjust to app window width and also height (high priority!)
     - make max zoom out so that the whole timeaxis fits into window height
     - in the previous try, i failed because of some loop because the non fixed window width depended on task-block-width and vice versa
     - while im at it, also fix the little gap between the right most scroll bar and window edge
+    - the app window should be resizable without problems !!!
+- border for popups, and heading + X icon for color popup too
+- make the gradient of color sliders adjust in real time while dragging instead of only updating at mouse release
+- slider handle and its hover oclor should match with the scrollbars style (or the other way around)
+- currently, the week navigation buttons only change the labels. the task should move accordingly as well
+- remove all unclean ui values that are fixed for no reason !
+- there is still an ugly gap between scrollbar and window border on the right
+- taskattributes needs a little padding on the bottom (not really taskattributes but the layout its in) because it gets clipped
+- add icons if possible, and make the time displayed in scheduled TaskBlocks more interesting (icons, cool unique font or something very creative but still functional)
+- the colors for the borders and resize handles on the TaskBlocks are still not good. 
 
 ## very distant future features
 - also add a month view, like a standard calendar, and briefly show the names and color of the tasks in them (maybe scrollable)

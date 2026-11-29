@@ -49,7 +49,7 @@ export component WeekGrid inherits VerticalLayout {
 
     HorizontalLayout {
         for i in 7: DayHeader {
-            text: "Day " + root.day-labels[i];
+            text: root.day-labels[i];
             highlighted: i == root.today-column;
         }
     }
