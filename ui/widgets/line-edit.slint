@@ -1,6 +1,7 @@
 // line-edit.slint
 
 import { Theme } from "../theme.slint";
+import { Api } from "../types.slint";
 
 export component LineEdit inherits Rectangle {
     in-out property <string> text;
@@ -17,6 +18,7 @@ export component LineEdit inherits Rectangle {
     in property <length> font-size: Theme.font-size-medium;
     in property <int> font-weight: Theme.font-weight-normal;
     in property <TextHorizontalAlignment> horizontal-alignment: start;
+    in property <string> prefix: "";
 
     out property <bool> has-focus: text-input.has-focus;
     out property <bool> has-hover: field-ta.has-hover || hover-ta.has-hover;
@@ -103,7 +105,12 @@ export component LineEdit inherits Rectangle {
             single-line: true;
 
             accepted => { root.accepted(self.text); }
-            edited    => { root.edited(self.text); }
+            edited   => {
+                if root.prefix != "" || root.max-length > 0 {
+                    let fitted = Api.fit-text(self.text, root.prefix, root.max-length);
+                    if fitted != self.text { self.text = fitted; }
+                }
+            }
 
             // on top of text-input — hover-only, forwards clicks via focus()
             hover-ta := TouchArea {
@@ -142,7 +149,9 @@ export component LineEdit inherits Rectangle {
         border-radius: Theme.radius-small;
 
         counter-text := Text {
-            text: root.text.character-count + "/" + root.max-length;
+            // don't count prefix to character length
+            text: max(0, root.text.character-count - root.prefix.character-count)
+                + "/" + root.max-length;
             font-weight: Theme.font-weight-bold;
             color: Theme.on-accent;
             font-size: root.font-size * 0.6;
