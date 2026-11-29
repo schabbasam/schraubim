@@ -121,9 +121,33 @@ export component TaskPanel inherits Rectangle {
         DragState.duration * Theme.hour-height / 60
     );
     property <length> extra: root.box-height + Theme.spacing-medium;
+    
+    Flickable {
+        y: 0px;
+        height: root.pills-height;
+        content-width: pills.preferred-width;
+
+        pills := HorizontalLayout {
+            padding: Theme.spacing-medium;
+            padding-bottom: 0px;
+            spacing: Theme.spacing-small;
+
+            Pill {
+                text: "All";
+                active: root.filter == 0;
+                clicked => { root.filter = 0; }
+            }
+            for c in root.categories : Pill {
+                text: c.name;
+                active: root.filter == c.id;
+                clicked => { root.filter = c.id; }
+            }
+        }
+    }
 
     fl := Flickable {
-        height: 100%;
+        y: root.pills-height;
+        height: root.height - root.pills-height;
         interactive: false;
 
         HorizontalLayout {
@@ -131,6 +155,7 @@ export component TaskPanel inherits Rectangle {
             spacing: Theme.spacing-medium;
             
             PanelColumn {
+                filter: root.filter;
                 tasks: root.left-column;
                 slot: drop.has-drag && root.slot-col == 0 ? root.slot-index : -1;
                 dragging: drop.has-drag;
@@ -142,6 +167,7 @@ export component TaskPanel inherits Rectangle {
             }
 
             PanelColumn {
+                filter: root.filter;
                 tasks: root.right-column;
                 slot: drop.has-drag && root.slot-col == 1 ? root.slot-index : -1;
                 dragging: drop.has-drag;
@@ -155,6 +181,9 @@ export component TaskPanel inherits Rectangle {
     }
 
     drop := DropArea {
+        height: root.height - root.pills-height;
+        y: root.pills-height;
+
         can-drop(event) => {
             root.slot-col = event.position.x < self.width / 2 ? 0 : 1;
             root.slot-index = Api.panel-slot-index(
@@ -178,8 +207,8 @@ export component TaskPanel inherits Rectangle {
 
     ScrollBar {
         x: parent.width - self.width;
-        y: 0px;
-        height: 100%;
+        y: root.pills-height;
+        height: root.height - root.pills-height;
         content-height: fl.content-height;
         view-height: fl.height;
         offset <=> fl.content-y;
