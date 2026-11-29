@@ -71,16 +71,18 @@ export global Theme {
     out property <length> scrollbar-width: 8px;
     
     // 18 borders because 14 for columns + 2 leading + 2 for scrollbar
-    out property <length> task-block-width: max(60px, floor(
-        (window-width - time-axis-width - scrollbar-width
-            - 3 * spacing-medium - 18 * border-width) / 9 / 1px) * 1px
+    out property <length> task-block-width: max(60px,
+        (window-width - time-axis-width - 2 * scrollbar-width
+            - 3 * spacing-medium - 18 * border-width) / 9
     );
+
+    out property <length> panel-width:
+        task-block-width * 2 + spacing-medium * 3 + scrollbar-width;
 
     out property <length> width-leftover: max(0px,
         window-width - time-axis-width - scrollbar-width
         - 3 * spacing-medium - 18 * border-width - 9 * task-block-width
     );
-    out property <length> panel-width: task-block-width * 2 + spacing-medium * 3;
 
     // ---- misc ----
     in property <int> resize-step:     10;
