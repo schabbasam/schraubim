@@ -13,8 +13,8 @@ export component MainWindow inherits Window {
     title: "Schraubim";
     background: Theme.background;
 
-    width: 1280px;
-    height: 800px;
+    min-width: 700px;
+    min-height: 400px;
     
     init => {
         Theme.window-width = root.width;
@@ -111,11 +111,13 @@ export component MainWindow inherits Window {
                 }
             }
 
-            HorizontalLayout {
-                spacing: 0px;
+            Rectangle {
+                vertical-stretch: 1;
                 
                 VerticalLayout {
+                    x: 0;
                     width: Theme.panel-width;
+                    height: 100%;
                     spacing: 0px;
 
                     TaskPanel {
@@ -157,6 +159,10 @@ export component MainWindow inherits Window {
                 }
 
                 WeekView {
+                    x: Theme.panel-width;
+                    width: parent.width - self.x;
+                    height: 100%;
+
                     scheduled-tasks <=> root.scheduled-tasks;
                     day-labels: root.day-labels;
                     today-column: root.today-column;

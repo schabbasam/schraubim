@@ -30,31 +30,39 @@ export component WeekView inherits Rectangle {
     init => { root.fit-zoom(); }
     changed view-h => { root.fit-zoom(); }
 
-    HorizontalLayout {
-        Border {}
-        TimeAxis {
-            scroll-y: wg.content-y;
-        }
+    Border { x: 0px; }
+    TimeAxis {
+        x: 2 * Theme.border-width;
+        height: 100%;
+        scroll-y: wg.content-y;
+    }
 
-        wg := WeekGrid {
-            scheduled-tasks: root.scheduled-tasks;
-            day-labels: root.day-labels;
-            today-column: root.today-column;
+    wg := WeekGrid {
+        x: 2 * Theme.border-width + Theme.time-axis-width;
+        width: 7 * Theme.column-width;
+        height: 100%;
 
-            task-placed(id, col, start) => {
-                root.task-placed(id, col, start);
-            }
-            task-resized(id, start, duration) => {
-                root.task-resized(id, start, duration)
-            }
-            edit-requested(id) => {
-                root.edit-requested(id);
-            }
+        scheduled-tasks: root.scheduled-tasks;
+        day-labels: root.day-labels;
+        today-column: root.today-column;
+
+        task-placed(id, col, start) => {
+            root.task-placed(id, col, start);
         }
-        
+        task-resized(id, start, duration) => {
+            root.task-resized(id, start, duration)
+        }
+        edit-requested(id) => {
+            root.edit-requested(id);
+        }
+    }
+    
+    Rectangle {
+        x: wg.x + wg.width;
+        width: parent.width - self.x;
+        height: 100%;
+
         VerticalLayout {
-            width: Theme.scrollbar-width + 2 * Theme.border-width + Theme.width-leftover;
-            
             Rectangle {
                 height: Theme.control-height + 2 * Theme.border-width;
                 background: Theme.surface;
