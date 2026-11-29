@@ -35,4 +35,46 @@ pub fn update_week(app: &MainWindow) {
     app.set_week_text(format!("Week {}", monday.iso_week().week()).into());
 }
 
+pub fn wire_week_nav(app: &MainWindow) {
+    let weak = app.as_weak();
+    app.on_prev_week(move || {
+        if let Some(a) = week.upgrade() {
+            a.set_week_offset(a.get_week_offset() - 1);
+            update_week(&a);
+        }
+    });
+    
+    // new weak since the previous one got consumed
+    let weak = app.as_weak();
+    app.on_next_week(move || {
+        if let Some(a) = weak.upgrade() {
+            a.set_week_offset(a.get_week_offset() + 1);
+            update_week(&a);
+        }
+    });
+}
 
+// the returned timer must be kept alive for this to work
+pub fn start(app: &MainWindow) -> Timer {
+    update_clock(app);
+    update_week(app);
+    wire_week_nav(app);
+
+    let weak = app.as_weak();
+    let mut last_day = Local::new().date_naive();
+    let timer = Timer::default();
+
+    // start a repeated timer that updates every 1 second
+    timer.start(TimerNode::Repeated, std::time::Duration::from_secs(1), move || {
+        let Some(app) = weak.upgrade() else { return };
+        update_clock(&app);
+        let today = Local::now().date_naive();
+
+        // last day is used to set to update the week after midnight
+        if today != last_day {
+            last_date = today;
+            update_week(&app);
+        }
+    });
+    timer
+}
