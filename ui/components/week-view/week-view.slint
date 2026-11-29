@@ -36,18 +36,24 @@ export component WeekView inherits Rectangle {
         }
         
         VerticalLayout {
-            width: Theme.scrollbar-width;
+            width: Theme.scrollbar-width + 2 * Theme.border-width + Theme.width-leftover;
             
             Rectangle {
                 height: Theme.control-height + 2 * Theme.border-width;
                 background: Theme.surface;
             }
-
-            ScrollBar {
+            
+            Rectangle {
                 vertical-stretch: 1;
-                content-height: wg.content-height;
-                view-height: wg.view-height;
-                offset <=> wg.content-y;
+                background: Theme.background;
+                Border { x: 0px; }
+                ScrollBar {
+                    x: parent.width - self.width;
+                    height: 100%;
+                    content-height: wg.content-height;
+                    view-height: wg.view-height;
+                    offset <=> wg.content-y;
+                }
             }
         }
     }
