@@ -82,7 +82,8 @@ export component ColorPicker inherits Rectangle {
         if !root.locked : LineEdit {
             horizontal-stretch: 1;
             placeholder-text: "#RRGGBB";
-            max-length: 7;
+            max-length: 6;
+            prefix: "#";
             text <=> root.hex;
         }
     }
