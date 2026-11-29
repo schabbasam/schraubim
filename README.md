@@ -37,9 +37,19 @@ Although a lot of the rough layout is done, it still isn't finished and as polis
 
 Currently, it is built for desktop in landscape mode only. Since I plan to make an android app as well, I'll probably have to make an own layout for it.
 
-Some notes on the current state of the UI (as of 23. Nov.):
-- I tried to make the window resizable, but there are problems and I can't get the width to sync with the task-block-width. I will adress this problem as soon as possible.
-- there was something else but i cant remember right now
+### Current state of the UI
+- The window is freely resizeable now. The task blocks and everything else scale properly.
+- Most important things implemented:
+    - drag & drop
+    - task editing
+    - categories with colors
+    - pills to filter categories
+    - week navigation
+    - auto column balance button
+- Next goals, not implemented yet:
+    - recurrence
+    - persistant storage
+    - settings
 
 ## Planned features
 
@@ -55,8 +65,8 @@ These are the features I plan to implement in the finished application:
 - **Settings:** Provide extensive customization options, including UI colors, sizes and spacing.
 - **Feature tour:** Add an optional guide to help users discover the application's features and understand where to find them.
 
-Drag & drop works pretty reliably now. The other features still need to be honed and some of them are of lower priority.
-The things I will most likely add the soonest are Recurrence and Category implementations.
+Drag & drop and Category work pretty reliably now. The other features still need to be honed and some of them are of lower priority.
+The Recurrence function is my next big goal because it is an important core feature. Most of the other things are fancy extras.
 
 ## Installation
 
@@ -90,9 +100,13 @@ A web preview is also available: https://schabbasam.github.io/schraubim/
 
 Note: I disabled the website temporarily because I kept pushing commits for everything and the poor github workflow ran every time. But it should be up and running now.
 
-## Other stuff
+## Useful resources
 
-The official [Slint docs](https://docs.slint.dev/latest/docs/slint/) helped a lot! Almost everything is explained here, and the things that aren't can be looked up in the compiler's source code on github.
+Here are some useful websites I used to look things up and develop this app:
+- the official [Slint docs](https://docs.slint.dev/latest/docs/slint) were a huge help, especially the 'Reference' section
+- [Chrono](https://docs.rs/chrono/latest/chrono), the library I used for time processing, has a lot of very handy stuff, and it is well documented
+- [Lucide](https://lucide.dev) is a literal gold mine. It is open source and has a lot of consistent SVG icons.
+- if you have some strange problems, a look at the Slint compiler source code on github might help as well 
 
 ## License
 
