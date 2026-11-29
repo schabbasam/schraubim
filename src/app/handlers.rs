@@ -129,6 +129,13 @@ fn category_color(store: &Store, id: i32) -> Option<Color> {
         .map(|c| c.color())
 }
 
+fn category_name(store: &Store, id: i32) -> SharedString {
+    store.category_items.iter()
+        .find(|c| c.id == id)
+        .map(|c| c.name)
+        .unwrap_or_default()
+}
+
 fn on_task_created(app: &MainWindow, store: &Store, draft: TaskDraft, task: &Task, m: UiMetrics) {
 
     let brush = resolved_color(&draft.color, m.default_color());
@@ -143,6 +150,7 @@ fn on_task_created(app: &MainWindow, store: &Store, draft: TaskDraft, task: &Tas
         duration:       normalize_duration(draft.duration),
         recurrence:     draft.recurrence,
         category:       draft.category,
+        category_name:  category_name(store, draft.category),
         color:          draft.color,
         color_brush:    brush,
         completed:      draft.completed,
@@ -455,6 +463,7 @@ fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: Slint
     form.duration       = dur;
     form.recurrence     = draft.recurrence.clone();
     form.category       = draft.category; // no clone since its just the id
+    form.category_name  = category_name(store, draft.category);
     form.color          = draft.color.clone();
     form.color_brush    = resolved_color(&draft.color, default);
     form.completed      = draft.completed;
