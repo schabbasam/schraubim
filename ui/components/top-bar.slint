@@ -60,7 +60,7 @@ export component TopBar inherits Rectangle {
 
             Slider {
                 width: 140px;
-                minimum: 30;
+                minimum: Theme.min-hour-height / 1px;
                 maximum: 120;
                 value: Theme.hour-height / 1px;
                 edited(v) => {

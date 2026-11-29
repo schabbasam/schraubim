@@ -4,27 +4,36 @@ import { DragState, Api } from "../../types.slint";
 
 export component DayHeader inherits HorizontalLayout {
     in property <string> text: "Someday";
+    in property <bool> highlighted: false;
 
     height: Theme.control-height;
     width: self.preferred-width;
     Border {}
     Rectangle {
-        background: Theme.surface;
+        background: root.highlighted ? Theme.surface-raised : Theme.surface;
         width: Theme.task-block-width;
         Text {
             text: root.text;
             color: Theme.foreground;
             font-size: Theme.font-size-medium;
+            font-weight: root.highlighted
+                ? Theme.font-weight-bold
+                : Theme.font-weight-normal;
+
+            horizontal-alignment: center;
+            vertical-alignment: center;
         }
     }
 }
 
 export component DayColumn inherits Rectangle {
+    in property <bool> highlighted: false;
     in property <int> index;
     callback dropped(int, int, length); // id, column, column-y
     
     width: Theme.column-width;
     height: 24 * Theme.hour-height;
+    background: root.highlighted ? Theme.today-tint : transparent;
 
     // -1 means nothing to show
     property <int> preview-start: -1;

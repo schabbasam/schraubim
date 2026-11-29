@@ -20,7 +20,7 @@ export component WeekGrid inherits VerticalLayout {
     out property <length> view-height: fl.height;
 
     in property <[string]> day-labels;
-    in property <int> today-column;
+    in property <int> today-column: -1;
 
     function place(id: int, col: int, y: length) {
         root.task-placed(
@@ -49,7 +49,8 @@ export component WeekGrid inherits VerticalLayout {
 
     HorizontalLayout {
         for i in 7: DayHeader {
-            text: "Day " + i;
+            text: "Day " + root.day-labels[i];
+            highlighted: i == root.today-column;
         }
     }
     HorizontalBorder {}
@@ -84,6 +85,7 @@ export component WeekGrid inherits VerticalLayout {
                     index: i;
                     x: i * Theme.column-width;
                     y: 0px;
+                    highlighted: i == root.today-column;
 
                     dropped(id, col, y) => {
                         root.place(id, col, y);
