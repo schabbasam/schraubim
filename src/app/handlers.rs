@@ -165,6 +165,7 @@ fn wire_api(app: &MainWindow, store: Store, m: UiMetrics) {
     wire_panel_slot_index(&api, store, m);
     wire_drag_color_calculation(&api);
     wire_color_helpers(&api);
+    wire_fit_text(&api);
 }
 
 fn wire_converters(api: &Api) {
@@ -231,6 +232,29 @@ fn wire_color_helpers(api: &Api) {
 
     api.on_is_valid_hex(|hex| {
         Color::from_hex(&hex).is_ok()
+    });
+}
+
+fn wire_fit_text(api: &Api) {
+    api.on_fit_text(|text, prefix, max| {
+        // as_str returns a slice to a string (&str)
+        let prefix = prefix.as_str();
+        let mut body: String = if prefix.is_empty() {
+            text.to_string()
+        } else {
+            text.trim_start_matches(|c: char| prefix.contains(c)).to_string()
+        };
+
+        if prefix == "#" {
+            body = body.chars()
+                .filter(|c| c.is_ascii_hexdigit())
+                .map(|c| c.to_ascii_uppercase())
+                .collect();
+        }
+        if max > 0 {
+            body = body.chars().take(max as usize).collect();
+        }
+        format!("{prefix}{body}").into()
     });
 }
 
