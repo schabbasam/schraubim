@@ -87,6 +87,17 @@ export global Theme {
     out property <length> column-width: task-block-width + 2 * border-width;
     out property <length> scroll-edge:  50px;
     out property <length> scroll-speed: 12px;
+
+    out property <length> button-width:         100px;
+    out property <length> button-width-wide:    140px;
+    out property <length> slider-width:         140px;
+    in property <length> max-hour-height:       120px;
+    out property <length> tick-major:           12px;
+    out property <length> tick-minor:           6px;
+    out property <length> checkbox-size:        20px;
+    out property <length> dot-size:             12px;
+    out property <length> icon-slot:            20px;
+    out property <length> popup-width:          260px;
 }
 
 export component Border inherits Rectangle {
