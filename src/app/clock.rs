@@ -9,8 +9,8 @@ const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 fn update_clock(app: &MainWindow) {
     let now = Local::now();
-    app.set_date_text(now.format("%d.%m.%Y").to_string.into());
-    app.set_time_text(now.format("%H:%M:%S").to_string.into());
+    app.set_date_text(now.format("%d.%m.%Y").to_string().into());
+    app.set_time_text(now.format("%H:%M:%S").to_string().into());
 }
 
 pub fn update_week(app: &MainWindow) {
@@ -38,7 +38,7 @@ pub fn update_week(app: &MainWindow) {
 pub fn wire_week_nav(app: &MainWindow) {
     let weak = app.as_weak();
     app.on_prev_week(move || {
-        if let Some(a) = week.upgrade() {
+        if let Some(a) = weak.upgrade() {
             a.set_week_offset(a.get_week_offset() - 1);
             update_week(&a);
         }
@@ -61,18 +61,18 @@ pub fn start(app: &MainWindow) -> Timer {
     wire_week_nav(app);
 
     let weak = app.as_weak();
-    let mut last_day = Local::new().date_naive();
+    let mut last_day = Local::now().date_naive();
     let timer = Timer::default();
 
     // start a repeated timer that updates every 1 second
-    timer.start(TimerNode::Repeated, std::time::Duration::from_secs(1), move || {
+    timer.start(TimerMode::Repeated, std::time::Duration::from_secs(1), move || {
         let Some(app) = weak.upgrade() else { return };
         update_clock(&app);
         let today = Local::now().date_naive();
 
         // last day is used to set to update the week after midnight
         if today != last_day {
-            last_date = today;
+            last_day = today;
             update_week(&app);
         }
     });
