@@ -27,7 +27,7 @@ export component MainWindow inherits Window {
     callback task-resized(int, int, int);
     callback task-to-panel(int, int, int);
     callback save-task(TaskDraft);
-    callback edit-requested(int);
+    callback edit-task(int);
     callback cancel-edit();
     callback add-category(string, string);
     callback open-settings();
@@ -108,7 +108,7 @@ export component MainWindow inherits Window {
                             root.task-to-panel(id, col, y);
                         }
                         edit-requested(id) => {
-                            root.edit-requested(id);
+                            root.edit-task(id);
                         }
                     }
 

@@ -361,7 +361,7 @@ fn wire_add_category(app: &MainWindow, store: Store) {
 // ---- edit mode ----
 
 fn category_index(store: &Store, id: i32) -> i32 {
-    store.category_item.iter()
+    store.category_items.iter()
         .position(|c| c.id == id)
         .map(|i| i as i32)
         .unwrap_or(-1)
@@ -411,7 +411,35 @@ fn finish_edit(app: &MainWindow, store: &Store) {
 
 fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: SlintColor) {
     let id = store.editing.get();
-    
+    let Some((model, index, mut form)) = store.find_task(id) else {
+        // if the task id is not found, just quit everything cleanly
+        finish_edit(app, store);
+        return;
+    };
+
+    let dur = normalize_duration(draft.duration);
+    // if a task in week view doesn't have space beneath it
+    if Rc::ptr_eq(model, &store.scheduled)
+            && form.start_minute + dur > form.max_end {
+        set_status(app, "not enough free space below", true);
+        return;
+    }
+
+    // apply draft changes to TaskForm
+    form.title          = draft.title.clone();
+    form.description    = draft.description.clone();
+    form.duration       = dur;
+    form.recurrence     = draft.recurrence.clone();
+    form.category       = draft.category; // no clone since its just the id
+    form.color          = draft.color.clone();
+    form.color_brush    = resolved_color(&draft.color, default);
+    form.completed      = draft.completed;
+
+    // update data and finish
+    model.set_row_data(index, form);
+    update_all_limits(&store.scheduled);
+    finish_edit(app, store);
+    set_status(app, "task saved", false);
 }
 
 
