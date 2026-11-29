@@ -54,10 +54,12 @@ pub fn insertion_index_shifted(
 }
 
 // return the free spot closest to wish
-pub fn find_free_start(sched: &VecModel<TaskForm>, id: i32, col: i32, dur: i32, wish: i32) -> Option<i32> {
+pub fn find_free_start(
+    sched: &VecModel<TaskForm>, id: i32, col: i32, week: i32, dur: i32, wish: i32
+    ) -> Option<i32> {
     let mut busy: Vec<(i32, i32)> = sched
         .iter() // collect all tasks
-        .filter(|t| t.id != id && t.column == col) // except this one (the moving task)
+        .filter(|t| t.id != id && t.column == col && t.week == week) // except this one (the moving task)
         // turn every task into a (start, end)
         .map(|t| (t.start_minute, t.start_minute + t.duration))
         .collect(); // materialize the list
@@ -84,12 +86,18 @@ pub fn find_free_start(sched: &VecModel<TaskForm>, id: i32, col: i32, dur: i32, 
 }
 
 pub fn update_all_limits(sched: &VecModel<TaskForm>) {
-    // for each weekday column
-    for col in 0..7 {
+    
+    // a BTreeSet is a sorted and ordered collection using the B-Tree data structure
+    // it is better for key values that need to be iterated over i guess
+    let keys: std::collections::BTreeSet<(i32, i32)> =
+        sched.iter().map(|t| (t.week, t.column)).collect();
+    
+    // for each week + column combination / for each day
+    for (week, col) in keys {
         let items: Vec<(usize, TaskForm)> = sched
             .iter().enumerate()
-            // filter out tasks of other columns
-            .filter(|(_, t)| t.column == col)
+            // filter out tasks of other days
+            .filter(|(_, t)| t.column == col && t.week == week)
             .collect();
 
         for (row, t) in &items {
