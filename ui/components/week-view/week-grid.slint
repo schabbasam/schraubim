@@ -21,6 +21,7 @@ export component WeekGrid inherits VerticalLayout {
 
     in property <[string]> day-labels;
     in property <int> today-column: -1;
+    in property <int> week-offset;
 
     function place(id: int, col: int, y: length) {
         root.task-placed(
@@ -83,6 +84,7 @@ export component WeekGrid inherits VerticalLayout {
                 
                 for i in 7: DayColumn {
                     index: i;
+                    week: root.week-offset;
                     x: i * Theme.column-width;
                     y: 0px;
                     highlighted: i == root.today-column;
@@ -93,6 +95,7 @@ export component WeekGrid inherits VerticalLayout {
                 }
 
                 for task in root.scheduled-tasks : TaskBlock {
+                    visible: task.week == root.week-offset;
                     calendar-mode: true;
                     form: task;
                     scroll-y: fl.content-y;

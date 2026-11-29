@@ -166,6 +166,7 @@ export component MainWindow inherits Window {
                     scheduled-tasks <=> root.scheduled-tasks;
                     day-labels: root.day-labels;
                     today-column: root.today-column;
+                    week-offset: root.week-offset;
 
                     task-placed(id, col, min) => {
                         root.task-placed(id, col, min);

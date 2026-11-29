@@ -17,6 +17,7 @@ export component WeekView inherits Rectangle {
 
     in property <[string]> day-labels;
     in property <int> today-column: -1;
+    in property <int> week-offset;
 
     property <length> view-h: wg.view-height;
     function fit-zoom() {
@@ -45,6 +46,7 @@ export component WeekView inherits Rectangle {
         scheduled-tasks: root.scheduled-tasks;
         day-labels: root.day-labels;
         today-column: root.today-column;
+        week-offset: root.week-offset;
 
         task-placed(id, col, start) => {
             root.task-placed(id, col, start);

@@ -19,7 +19,7 @@ pub fn update_week(app: &MainWindow) {
     let offset = app.get_week_offset();
     let monday = today
         - Duration::days(today.weekday().num_days_from_monday() as i64)
-        - Duration::days(offset as i64 * 7);
+        + Duration::days(offset as i64 * 7);
 
     let labels: Vec<SharedString> = (0..7)
         .map(|i| {

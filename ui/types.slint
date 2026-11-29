@@ -4,6 +4,7 @@ export struct TaskForm {
     title:          string,
 
     column:         int, // weekday 0..6
+    week:           int, // week offset the task is in
     start-minute:   int, // minutes since 00:00
     min-start:      int,
     max-end:        int,
@@ -53,8 +54,8 @@ export global Api {
     pure callback int-to-transfer(int) -> data-transfer;
     pure callback transfer-to-int(data-transfer) -> int;
     
-    // id, column, wished start minute -> real start minute or -1 if busy
-    callback preview-start(int, int, int) -> int;
+    // id, column, week, wished start minute -> real start minute or -1 if busy
+    callback preview-start(int, int, int, int) -> int;
 
     // col, content-y, current index, extra height currently inserted, dragged task id
     // -> insertion index in the full list
