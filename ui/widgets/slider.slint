@@ -79,8 +79,9 @@ export component Slider inherits Rectangle {
 
         width: root.handle-size;
         height: root.handle-size;
-
-        background: root.has-hover ? Theme.accent-hover : Theme.accent;
+        
+        // should match with scroll bar
+        background: (root.has-hover || root.pressed) ? Theme.accent-hover : Theme.foreground-muted;
         animate background { duration: Theme.anim-fast; easing: ease-in-out; }
     }
 
