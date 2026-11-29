@@ -144,6 +144,14 @@ export component TaskBlock inherits Rectangle {
             font-weight: Theme.font-weight-normal;
         }
 
+        if root.height > 52px && form.category-name != "" : Text {
+            text: form.category-name;
+            color: root.text-color.with-alpha(0.7);
+            font-size: Theme.font-size-small;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+
         // time span
         // because an invisible text still takes up space, it should be a conditional element
         if root.calendar-mode && root.exact-height > 36px : Text {
