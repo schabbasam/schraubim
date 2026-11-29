@@ -6,13 +6,14 @@ export component IconButton inherits Rectangle {
     in property <string> tooltip: "";
     callback clicked();
 
+
     background: ta.pressed ? Theme.accent-pressed 
               : ta.has-hover ? Theme.control-hover
               : Theme.control-bg;
 
     border-radius: Theme.radius-small;
-    border-width: Theme.border-width;
-    border-color: Theme.border;
+    border-width: ta.has-hover ? Theme.focus-ring-width : Theme.border-width;
+    border-color: ta.has-hover ? Theme.border-focus : Theme.border;
 
     width: Theme.control-height;
     height: Theme.control-height;
@@ -41,19 +42,25 @@ export component IconButton inherits Rectangle {
         height: parent.height + 2 * Theme.focus-ring-width;
     }
 
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+    
+    // tooltip needs to be above TouchArea or it won't work
     if root.tooltip != "" : Tooltip {
         Rectangle {
+            x: 0; y: 0;
             background: Theme.background;
             border-radius: Theme.radius-small;
             border-width: Theme.border-width;
-            border-color: Theme.border;
+            border-color: Theme.foreground;
             
             // I have to use a layout just for the padding
             HorizontalLayout {
                 padding: Theme.spacing-small;
                 Text {
                     text: root.tooltip;
-                    color: Theme.foreground-muted;
+                    color: Theme.foreground;
                     font-size: Theme.font-size-small;
                     font-weight: Theme.font-weight-normal;
                 }
@@ -61,7 +68,4 @@ export component IconButton inherits Rectangle {
         }
     }
 
-    ta := TouchArea {
-        clicked => { root.clicked(); }
-    }
 }
