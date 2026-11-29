@@ -72,6 +72,32 @@ impl Store {
         let (m, i) = self.find(id)?;
         Some((m, i, m.row_data(i)?))
     }
+
+    // evenly distribute all panel tasks
+    pub fn balance_columns(&self, hour_h: f32, min_h: f32) {
+        let mut all: Vec<TaskForm> = self.left.iter()
+            .chain(self.right.iter()).collect();
+        let h = |t: &TaskForm| task_height_px(t.duration, hour_h, min_h);
+        
+        // this is how to sort floats in rust since there is no .sort() function
+        all.sort_by(|a, b| h(b).total_cmp(&h(a))); // sort by hight descending
+
+        let (mut l, mut r) = (Vec::new(), Vec::new());
+        let (mut lh, mut rh) = (0.0f32, 0.0f32);
+
+        for t in all {
+            if lh <= rh {
+                lh += h(&t);
+                l.push(t);
+            } else {
+                rh += h(&t);
+                r.push(t);
+            }
+        }
+
+        self.left.set_vec(l);
+        self.right.set_vec(r);
+    }
 }
 
 // sum of all task's task_height_px
@@ -80,9 +106,4 @@ pub fn column_height(m: &VecModel<TaskForm>, hour_h: f32, min_h: f32) -> f32 {
     m.iter().map(|t| task_height_px(t.duration, hour_h, min_h)).sum()
 }
 
-/*
-pub fn balance_columns(t: &[TaskForm], hour_h: f32, min_h: f32)
--> (Vec<TaskForm>, Vec<TaskForm>) {
-// TODO later
-}
-*/
+
