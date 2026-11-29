@@ -390,8 +390,23 @@ fn wire_edit_task(app: &MainWindow, store: Store) {
 fn wire_cancel_edit(app: &MainWindow, store: Store) {
     let weak = app.as_weak();
     app.on_cancel_edit(move || {
-
+        let Some(app) = weak.upgrade() else { return };
+        finish_edit(&app, &store);
+        set_status(&app, "", false);
     });
+}
+
+fn finish_edit(app: &MainWindow, store: &Store) {
+    store.editing.set(0);
+    app.set_edit_mode(false);
+    
+    // clear all inputs
+    app.set_title_input("".into());
+    app.set_description_input("".into());
+    app.set_duration_input(DEFAULT_DURATION);
+    app.set_color_input("".into());
+    app.set_category_index(-1);
+    app.set_completed_input(false);
 }
 
 fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: SlintColor) {
