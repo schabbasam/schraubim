@@ -141,11 +141,11 @@ export component MainWindow inherits Window {
                 WeekView {
                     scheduled-tasks <=> root.scheduled-tasks;
 
-                    task-placed(id, c, m) => {
-                        root.task-placed(id, c, m);
+                    task-placed(id, col, min) => {
+                        root.task-placed(id, col, min);
                     }
-                    task-resized(id, s, d) => {
-                        root.task-resized(id, s, d);
+                    task-resized(id, start, duration) => {
+                        root.task-resized(id, start, duration);
                     }
                 }
             }
