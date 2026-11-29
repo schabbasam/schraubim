@@ -3,16 +3,11 @@
 
 ## problems (not all of these are more important than future features right now)
 - animations are a little ungood (look at the comment in task-panel.slint); low priority
--- scrollbar
-    - window width resize has strange "steps" and the left space goes to scroll bar in week view
-    - that doesnt look good, should be smooth if possible
-    - scrollbar in taskpanel should have its own space instead of being crammed into the spacing
 - the slider functions well, but doesnt look good. i cant seem to find the right colors (also for hover)
     - all in all the slider.slint definitely needs a clean up
     - maybe i need to reuse the drag preview color parsing to create adjusted on hover track-brush colors.
 - find proper animation for the slider that feels responsive and good
 - time axis marks dont align with resize and postion steps of TaskBlocks even though they are both 10min steps
--- category selector popup content is bigger than frame and spills out of border (!)
 
 ## future features
 - Recurrence (later)
