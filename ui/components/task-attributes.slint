@@ -32,7 +32,7 @@ export component TaskAttributes inherits Rectangle {
     callback cancel-edit();
 
     // ---- modes and states ----
-    in property <bool> edit-mode: false;
+    in-out property <bool> edit-mode: false;
     in property <bool> has-changes: false;
     in-out property <bool> collapsed: false;
 

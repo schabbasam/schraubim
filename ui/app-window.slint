@@ -46,7 +46,7 @@ export component MainWindow inherits Window {
 
     in-out property <string> status-message: "";
     in-out property <bool> is-error: false;
-    in-out property <bool> edit-mode: false; // TODO set with rust and logic
+    in-out property <bool> edit-mode: false;
     in-out property <int> max-title;
     in-out property <int> max-description;
     in-out property <int> max-duration;
@@ -146,6 +146,9 @@ export component MainWindow inherits Window {
                     }
                     task-resized(id, start, duration) => {
                         root.task-resized(id, start, duration);
+                    }
+                    edit-requested(id) => {
+                        root.edit-task(id);
                     }
                 }
             }

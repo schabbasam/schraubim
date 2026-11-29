@@ -11,6 +11,7 @@
     - all in all the slider.slint definitely needs a clean up
     - maybe i need to reuse the drag preview color parsing to create adjusted on hover track-brush colors.
 - find proper animation for the slider that feels responsive and good
+- edit mode doesnt activate on click (high priority!)
 
 ## future features
 - Category (later, will take long)
