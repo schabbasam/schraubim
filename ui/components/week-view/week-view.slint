@@ -15,6 +15,21 @@ export component WeekView inherits Rectangle {
     callback task-resized(int, int, int);   // id, start-minute, duration
     callback edit-requested(int);
 
+    in property <[string]> day-labels;
+    in property <int> today-column: -1;
+
+    property <length> view-h: wg.view-height;
+    function fit-zoom() {
+        // max zoom out: all 24h fit into visible height
+        Theme.min-hour-height = max(20px, ceil(wg.view-height / 24 / 1px) * 1px);
+        // adjust hour-height if it is smaller than min-hour-height
+        Theme.hour-height = max(Theme.hour-height, Theme.min-hour-height);
+    }
+
+    // automatically call the function
+    init => { root.fit-zoom(); }
+    changed view-h => { root.fit-zoom(); }
+
     HorizontalLayout {
         Border {}
         TimeAxis {
