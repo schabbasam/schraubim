@@ -36,11 +36,12 @@ pub fn insertion_index(col: &VecModel<TaskForm>, y: f32, hour_h: f32, min_h: f32
 
 pub fn insertion_index_shifted(
     col: &VecModel<TaskForm>, y: f32, hour_h: f32, min_h: f32,
-    gap: f32, cur: i32, extra: f32, dragged: i32
+    gap: f32, cur: i32, extra: f32, dragged: i32, filter: i32
 ) -> usize {
     let mut top = gap;
     let mut gap_added = false;
     for (i, t) in col.iter().enumerate() {
+        if filter != 0 && t.category != filter { continue; }
         if t.id == dragged { continue; } // collapsed in ui
         if !gap_added && cur >= 0 && i as i32 >= cur {
             top += extra;

@@ -125,6 +125,7 @@ export component MainWindow inherits Window {
                     spacing: 0px;
 
                     TaskPanel {
+                        categories: root.categories;
                         left-column <=> root.left-column-tasks;
                         right-column <=> root.right-column-tasks;
 
