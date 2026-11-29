@@ -104,7 +104,7 @@ export component CategorySelect inherits Rectangle {
         width: root.width;
         height: // maximum of 6 categories shown at a time
             min(root.model.length + 1, 6) * Theme.control-height
-            + 2 * Theme.border-width;
+            + 2 * Theme.popup-border-width;
         close-policy: PopupClosePolicy.close-on-click-outside;
 
         Rectangle {
@@ -115,13 +115,14 @@ export component CategorySelect inherits Rectangle {
         }
 
         Flickable {
+            x: Theme.popup-border-width;
+            y: Theme.popup-border-width;
+            width: parent.width - 2 * Theme.popup-border-width;
+            height: parent.height - 2 * Theme.popup-border-width;
             content-height: (root.model.length + 1) * Theme.control-height;
 
             VerticalLayout {
-                width: root.width - 2 * Theme.popup-border-width;
-                height: root.height - 2 * Theme.popup-border-width;
-                x: Theme.popup-border-width;
-                y: Theme.popup-border-width;
+                height: self.preferred-height;
 
                 for i in root.model.length + 1 : Rectangle {
                     property <int> index: i - 1;
