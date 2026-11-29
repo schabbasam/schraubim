@@ -1,9 +1,8 @@
 
 import { Theme, HorizontalBorder } from "../theme.slint";
 import { Button } from "../widgets/button.slint";
-import { LineEdit } from "../widgets/line-edit.slint";
 import { Slider } from "../widgets/slider.slint";
-import { ColorSliders } from "../widgets/color-sliders.slint";
+import { CategoryPopup } from "category-popup.slint";
 import "../assets/fonts/FreeMono.otf";
 
 export component TopBar inherits Rectangle {
@@ -13,9 +12,6 @@ export component TopBar inherits Rectangle {
     
     in property <string> status-message;
     in property <bool> is-error;
-
-    in-out property <string> category-name;
-    in-out property <string> category-color;
 
     callback add-category(string, string); // name, color hex
     callback open-settings();
@@ -35,9 +31,7 @@ export component TopBar inherits Rectangle {
                 width: 140px;
                 text: "New category";
                 clicked => {
-                    root.category-name = "";
-                    root.category-color = "#FFFFFF"; // default is white
-                    category-popup.show();
+                    category-popup.open();
                 }
             }
 
@@ -105,67 +99,9 @@ export component TopBar inherits Rectangle {
         HorizontalBorder {}
     }
 
-    category-popup := PopupWindow {
-        x: Theme.spacing-medium;
-        y: root.height;
-        width: 260px;
-        height: 240px;
-        close-policy: PopupClosePolicy.close-on-click-outside;
-
-        Rectangle {
-            background: Theme.surface-raised;
-            border-width: Theme.border-width;
-            border-color: Theme.border;
-            border-radius: Theme.radius-medium;
-        }
-
-        VerticalLayout {
-            padding: Theme.spacing-medium;
-            spacing: Theme.spacing-medium;
-            alignment: start;
-            
-            Text {
-                text: "New category";
-                color: Theme.foreground;
-                font-size: Theme.font-size-large;
-                font-weight: Theme.font-weight-medium;
-            }
-
-            cat-name := LineEdit {
-                text <=> root.category-name;
-                placeholder-text: "Category Name";
-                max-length: 20;
-            }
-
-            ColorSliders {
-                hex <=> root.category-color;
-            }
-            
-            cat-color := LineEdit {
-                text <=> root.category-color;
-                placeholder-text: "#RRGGBB";
-                max-length: 7;
-            }
-            
-            HorizontalLayout {
-                spacing: Theme.spacing-medium;
-
-                Button {
-                    text: "Cancel";
-                    clicked => {
-                        category-popup.close();
-                    }
-                }
-
-                Button {
-                    text: "Add";
-                    primary: true;
-                    clicked => {
-                        root.add-category(cat-name.text, cat-color.text);
-                        category-popup.close();
-                    }
-                }
-            }
+    category-popup := CategoryPopup {
+        add-category(name, color) => {
+            root.add-category(name, color);
         }
     }
 }
