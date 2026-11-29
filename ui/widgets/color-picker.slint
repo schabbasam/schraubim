@@ -53,29 +53,13 @@ export component ColorPicker inherits Rectangle {
             }
             
             // lock icon
-            Rectangle {
+            Image {
+                source: @image-url("../assets/icons/lock.svg");
+                colorize: Theme.foreground-muted;
                 x: parent.width - self.width - Theme.spacing-medium;
                 y: (parent.height - self.height) / 2;
-                width: 10px;
-                height: 14px;
-                
-                // shackle
-                Rectangle {
-                    x: 1px;
-                    width: 8px;
-                    height: 9px;
-                    border-width: 2px;
-                    border-color: Theme.foreground-muted;
-                    border-radius: 4px;
-                }
-
-                // body
-                Rectangle {
-                    y: 6px;
-                    height: 8px;
-                    background: Theme.foreground-muted;
-                    border-radius: 1px;
-                }
+                height: Theme.control-height * 0.6;
+                width: self.height;
             }
         }
 
