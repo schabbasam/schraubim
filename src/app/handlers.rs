@@ -203,7 +203,7 @@ fn wire_preview_start(api: &Api, store: Store) {
 }
 
 fn wire_panel_slot_index(api: &Api, store: Store, m: UiMetrics) {
-    api.on_panel_slot_index(move |col, y, current, extra, dragged| {
+    api.on_panel_slot_index(move |col, y, current, extra, dragged, filter| {
         insertion_index_shifted(
             store.panel_column(col),
             y,
@@ -212,7 +212,8 @@ fn wire_panel_slot_index(api: &Api, store: Store, m: UiMetrics) {
             m.panel_gap(),
             current,
             extra,
-            dragged
+            dragged,
+            filter,
         ) as i32
     });
 }
