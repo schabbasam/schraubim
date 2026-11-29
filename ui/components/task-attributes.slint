@@ -29,6 +29,7 @@ export component TaskAttributes inherits Rectangle {
     // ---- callbacks ----
     callback save-task(TaskDraft);
     callback input-changed();
+    callback cancel-edit();
 
     // ---- modes and states ----
     in property <bool> edit-mode: false;
@@ -195,24 +196,37 @@ export component TaskAttributes inherits Rectangle {
                     }
                 }
                 
-                // ---- save/create button ----
-                
-                Button {
-                    horizontal-stretch: 1;
-                    text: root.edit-mode ? "Save Changes" : "Add Task";
-                    enabled: root.button-enabled;
-                    
-                    clicked => {
-                        root.save-task({
-                            title:          root.title-input,
-                            description:    root.description-input,
-                            duration:       root.duration-input,
-                            recurrence:     root.recurrence-input,
-                            category: root.category-index >= 0
-                                ? root.categories[root.category-index].id : 0,
-                            color:          root.color-input,
-                            completed:      root.completed-input,
-                        });
+                // ---- save/create & cancel button ----
+                HorizontalLayout {
+                    spacing: Theme.spacing-medium;
+
+                    if root.edit-mode : Button {
+                        horizontal-stretch: 1;
+                        text: "Cancel";
+                        
+                        clicked => {
+                            root.cancel-edit();
+                        }
+                    }
+
+                    Button {
+                        horizontal-stretch: 1;
+                        primary: true;
+                        text: root.edit-mode ? "Save Changes" : "Add Task";
+                        enabled: root.button-enabled;
+
+                        clicked => {
+                            root.save-task({
+                                title:          root.title-input,
+                                description:    root.description-input,
+                                duration:       root.duration-input,
+                                recurrence:     root.recurrence-input,
+                                category:       root.category-index >= 0 
+                                    ? root.categories[root.category-index].id : 0,
+                                color:          root.color-input,
+                                completed:      root.completed-input,
+                            });
+                        }
                     }
                 }
             }

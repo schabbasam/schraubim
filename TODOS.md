@@ -44,7 +44,8 @@
 - color preview in category creation popup
 - maybe outsource the category creation popup into an own file
 - borders for TaskBlocks, adjusted after their color (including the resize handle color)
-- make the popups stand out a little more so you see that it is an open popup, for example with very noticable borders
+- make the popups stand out a little more so you see that it is an open popup,
+  for example with very noticable borders, and also a little x in the corner to close it
 - make the task-block-width adjust to app window width and also height (high priority!)
     - make max zoom out so that the whole timeaxis fits into window height
     - in the previous try, i failed because of some loop because the non fixed window width depended on task-block-width and vice versa
@@ -65,6 +66,9 @@
 - visualize if a TaskBlock is done
 - little indicator that is on the current time
 - permanently save the tasks, maybe in a sql database, but should be single file to make syncing easier
+- settings popup with every setting
+- feature tour on first start
+- multiple language support (english and german)
 
 ## notes
 - somehow the text is ok now, it isnt blurry
