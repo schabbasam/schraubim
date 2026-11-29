@@ -39,6 +39,18 @@ export component TopBar inherits Rectangle {
                 balance-ta := TouchArea {
                     clicked => { root.balance-panel(); }
                 }
+                Tooltip {
+                    Rectangle {
+                        background: Theme.background;
+                        border-width: Theme.border-width;
+                        border-color: Theme.border;
+                        border-radius: Theme.radius-small;
+                        Text {
+                            text: "balance columns";
+                            color: Theme.foreground;
+                        }
+                    }
+                }
             }
 
             Button {
