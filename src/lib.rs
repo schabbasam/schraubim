@@ -7,6 +7,7 @@ pub mod app;
 use slint::{ ModelRc, ComponentHandle };
 use crate::app::handlers;
 use crate::app::store::Store;
+use crate::app::layout::{ STEP, DEFAULT_DURATION };
 use crate::core::task::{ MAX_TITLE, MAX_DESCRIPTION };
 use crate::core::time::{ MAX_DURATION };
 
@@ -17,6 +18,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
     app.set_max_title(MAX_TITLE as i32);
     app.set_max_description(MAX_DESCRIPTION as i32);
     app.set_max_duration(MAX_DURATION as i32);
+    app.set_duration_input(DEFAULT_DURATION);
+    app.global::<Theme>().set_resize_step(STEP);
     app.set_edit_mode(false);
     
     // ---- set up the Store ----
@@ -30,6 +33,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
     handlers::wire_all(&app, store.clone());
 
     // ---- clock ----
+    // if i understood it correctly, as long as this variable exists
+    // the timer will run
+    let _clock = crate::app::clock::start(&app);
 
     app.run()?;
     Ok(())
