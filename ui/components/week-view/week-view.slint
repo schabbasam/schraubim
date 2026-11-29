@@ -13,7 +13,8 @@ export component WeekView inherits Rectangle {
 
     callback task-placed(int, int, int);    // id, column, start-minute
     callback task-resized(int, int, int);   // id, start-minute, duration
-    
+    callback edit-requested(int);
+
     HorizontalLayout {
         Border {}
         TimeAxis {
@@ -28,6 +29,9 @@ export component WeekView inherits Rectangle {
             }
             task-resized(id, start, duration) => {
                 root.task-resized(id, start, duration)
+            }
+            edit-requested(id) => {
+                root.edit-requested(id);
             }
         }
         

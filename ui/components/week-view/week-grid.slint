@@ -10,6 +10,7 @@ export component WeekGrid inherits VerticalLayout {
     in property <[TaskForm]> scheduled-tasks;
     callback task-placed(int, int, int);
     callback task-resized(int, int, int);
+    callback edit-requested(int);
 
     property <bool> resize-active: false;
     property <length> resize-pointer-y: 0px;
@@ -99,6 +100,9 @@ export component WeekGrid inherits VerticalLayout {
                     }
                     resize-finished(id, start, dura) => {
                         root.task-resized(id, start, dura);
+                    }
+                    edit-requested(id) => {
+                        root.edit-requested(id);
                     }
                 }
             }
