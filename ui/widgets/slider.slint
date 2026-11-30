@@ -20,13 +20,20 @@ export component Slider inherits Rectangle {
     callback edited(float);
     
     out property <float> displayed-value: root.value;
-    animate displayed-value { duration: Theme.anim-very-fast; easing: ease-out-expo; }
+    animate displayed-value {
+        // only animate on click, not on hold and drag
+        // DOES NOT WORK CURRENTLY it is always 0ms
+        duration: root.pressed ? 0ms : Theme.anim-fast;
+        easing: ease-out-quart;
+    }
 
-    property <length> handle-size: Theme.dot-size;
-    
+    property <length> handle-width: 6px;
+    property <length> handle-height: root.pressed ? 24px : 20px;
+    animate handle-height { duration: Theme.anim-fast; easing: ease-out-quart; }
+
     // this is the horizontal distaance the handle's center can move
     // basically, the handle center moves between handle-size/2 and width - handle-size/2
-    property <length> travel: max(1px, root.width - root.handle-size);
+    property <length> travel: max(1px, root.width - root.handle-width);
 
     // the percentage of the value, minimum is 0.0, maximum is 1.0
     // the max() is a guard to prevent it from dividing by 0
@@ -40,7 +47,7 @@ export component Slider inherits Rectangle {
         
         // undo the half handle offset and normalize from px to 0..1
         // stays in range, just like fraction
-        let t = clamp((x - root.handle-size / 2) / root.travel, 0, 1);
+        let t = clamp((x - root.handle-width / 2) / root.travel, 0, 1);
         
         // actual raw value rounded to step to create the snap
         let v = round(
@@ -57,7 +64,6 @@ export component Slider inherits Rectangle {
         height: 6px;
         background: root.track-brush;
         
-        border-radius: 0px;
         border-width: Theme.border-width;
         border-color: Theme.border;
         
@@ -76,8 +82,12 @@ export component Slider inherits Rectangle {
         x: round(root.fraction * root.travel / 1px) * 1px;
         y: (parent.height - self.height) / 2;
 
-        width: root.handle-size;
-        height: root.handle-size;
+        width: root.handle-width;
+        height: root.handle-height;
+
+        border-radius: Theme.radius-small;
+        border-width: Theme.border-width;
+        border-color: Theme.background;
         
         // should match with scroll bar
         background: (root.has-hover || root.pressed) ? Theme.accent-hover : Theme.foreground-muted;
@@ -86,7 +96,7 @@ export component Slider inherits Rectangle {
 
     ta := TouchArea {
         enabled: root.enabled;
-        
+
         pointer-event(event) => {
             if event.kind == PointerEventKind.down {
                 root.set-from-x(self.mouse-x);
