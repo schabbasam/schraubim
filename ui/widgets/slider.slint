@@ -22,7 +22,6 @@ export component Slider inherits Rectangle {
     out property <float> displayed-value: root.value;
     animate displayed-value {
         // only animate on click, not on hold and drag
-        // DOES NOT WORK CURRENTLY it is always 0ms
         duration: root.pressed ? 0ms : Theme.anim-fast;
         easing: ease-out-quart;
     }
@@ -96,10 +95,11 @@ export component Slider inherits Rectangle {
 
     ta := TouchArea {
         enabled: root.enabled;
+        property <bool> dragged: false;
 
         pointer-event(event) => {
             if event.kind == PointerEventKind.down {
-                root.set-from-x(self.mouse-x);
+                self.dragged = false;
             }
         }
         scroll-event(event) => {
@@ -116,6 +116,12 @@ export component Slider inherits Rectangle {
         }
         moved => {
             if self.pressed {
+                self.dragged = true;
+                root.set-from-x(self.mouse-x);
+            }
+        }
+        clicked => {
+            if !self.dragged {
                 root.set-from-x(self.mouse-x);
             }
         }
