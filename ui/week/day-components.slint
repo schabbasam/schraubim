@@ -1,6 +1,6 @@
 
 import { Theme, Border } from "../foundation/theme.slint";
-import { DragState, Api } from "../foundation/types.slint";
+import { Api } from "../foundation/types.slint";
 
 export component DayHeader inherits HorizontalLayout {
     in property <string> text: "Someday";
@@ -29,32 +29,20 @@ export component DayHeader inherits HorizontalLayout {
 export component DayColumn inherits Rectangle {
     in property <bool> highlighted: false;
     in property <int> index;
-    in property <int> week;
+    out property <bool> dragging: da.has-drag;
+
     callback dropped(int, int, length); // id, column, column-y
-    
+    callback hovered(length); // pointer y inside the coulmn
+    callback drag-changed(bool);
+
     width: Theme.column-width;
     height: 24 * Theme.hour-height;
     background: root.highlighted ? Theme.today-tint : transparent;
-
-    // -1 means nothing to show
-    property <int> preview-start: -1;
-
-    Border {
-        x: 0px;
-    }
-
-    Rectangle {
-        visible: da.has-drag && root.preview-start >= 0;
-        x: 2 * Theme.border-width;
-        y: round(root.preview-start * Theme.hour-height / 60 / 1px) * 1px;
-        width: Theme.task-block-width;
-        height: DragState.duration * Theme.hour-height / 60;
-        background: DragState.colors.preview;
-        border-width: Theme.focus-ring-width;
-        border-color: DragState.colors.border;
-        border-radius: Theme.radius-small;
-    }
     
+    changed dragging => { root.drag-changed(root.dragging); }
+
+    Border { x: 0px; }
+
     da := DropArea {
         x: 0px;
         y: 0px;
@@ -62,19 +50,9 @@ export component DayColumn inherits Rectangle {
         height: 100%;
 
         can-drop(event) => {
-            root.preview-start = Api.preview-start(
-                DragState.id,
-                root.index,
-                root.week,
-                round(
-                    (event.position.y - DragState.grab-y)
-                    / Theme.hour-height * 60
-                    / Theme.resize-step
-                ) * Theme.resize-step
-            );
+            root.hovered(event.position.y);
             return event.proposed-action;
         }
-
         dropped(event) => {
             root.dropped(
                 Api.transfer-to-int(event.data),
