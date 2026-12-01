@@ -23,6 +23,15 @@ export component WeekGrid inherits VerticalLayout {
     in property <int> today-column: -1;
     in property <int> week-offset;
 
+    property <int> hover-col: -1; // column whose DropArea holds the drag right now
+    property <int> preview-col: 0;
+    property <int> preview-start: -1; // -1 = busy or nothing to show
+    property <length> last-view-y: 0px; // last drag pointer y for scroll area
+    property <bool> drag-active: root.hover-col >= 0 // if drag is in a column da
+        || top-zone.has-drag || bottom-zone.has-drag; // or in the scroll zones
+    
+
+
     function place(id: int, col: int, y: length) {
         root.task-placed(
             id,
@@ -84,7 +93,6 @@ export component WeekGrid inherits VerticalLayout {
                 
                 for i in 7: DayColumn {
                     index: i;
-                    week: root.week-offset;
                     x: i * Theme.column-width;
                     y: 0px;
                     highlighted: i == root.today-column;
