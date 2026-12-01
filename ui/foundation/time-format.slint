@@ -1,0 +1,15 @@
+
+export global TimeFormat {
+    
+    // adds a 0 if it is single digit
+    public pure function two-digits(n: float) -> string {
+        return (n < 10 ? "0" : "") + n;
+    }
+    
+    // minutes -> hour:minute
+    public pure function hhmm(minutes: int) -> string {
+        return 
+            two-digits(floor(minutes / 60))
+            + ":" + two-digits(mod(minutes, 60));
+    }
+}
