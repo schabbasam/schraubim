@@ -113,3 +113,20 @@ export component HorizontalBorder inherits Rectangle {
     height: Theme.border-width * 2;
     background: Theme.border;
 }
+
+export component FocusRing inherits Rectangle {
+    in property <bool> active: false;
+    in property <length> box-width;
+    in property <length> box-height;
+    in property <length> box-radius: Theme.radius-small;
+
+    visible: root.active;
+    x: -Theme.focus-ring-width;
+    y: -Theme.focus-ring-width;
+    width: root.box-width + 2 * Theme.focus-ring-width;
+    height: root.box-height + 2 * Theme.focus-ring-width;
+
+    border-radius: root.box-radius + Theme.focus-ring-width;
+    border-width: Theme.focus-ring-width;
+    border-color: Theme.border-focus;
+}
