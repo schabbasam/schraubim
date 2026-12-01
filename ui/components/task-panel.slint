@@ -29,15 +29,15 @@ component Pill inherits Rectangle {
     // text on tint colored background
     property <brush> on-tint: root.lightness > 0.6 ? Theme.background : Theme.foreground;
 
-    height: Theme.control-height * 0.75;
+    height: Theme.control-height * 0.8;
     width: label.preferred-width + 2 * Theme.spacing-large;
     background: root.active ? root.tint
         : ta.has-hover ? Theme.control-hover
         : Theme.background;
 
     border-radius: self.height / 2; // makes them completely round
-    border-width: Theme.border-width;
-    border-color: root.active ? Theme.border : root.readable;
+    border-width: Theme.focus-ring-width;
+    border-color: root.readable;
 
     animate background { duration: Theme.anim-fast; }
     animate border-color { duration: Theme.anim-fast; }
@@ -156,6 +156,7 @@ export component TaskPanel inherits Rectangle {
             }
             for c in root.categories : Pill {
                 text: c.name;
+                tint: c.color-brush;
                 active: root.filter == c.id;
                 clicked => { root.filter = c.id; }
             }
