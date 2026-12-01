@@ -1,5 +1,5 @@
 
-import { Theme } from "../theme.slint";
+import { Theme, FocusRing } from "../theme.slint";
 import { Api } from "../types.slint";
 import { LineEdit } from "line-edit.slint";
 import { ColorSliders } from "color-sliders.slint";
@@ -22,14 +22,23 @@ export component ColorPicker inherits Rectangle {
 
         // preview
         Rectangle {
-            // make it a square
-            width: Theme.control-height;
+            width: 2 * Theme.control-height;
             background: root.fill;
 
             border-radius: Theme.radius-small;
             border-width: Theme.border-width;
             border-color: (prev-ta.has-hover && !root.locked)
                 ? Theme.border-focus : Theme.border;
+
+            animate border-color { duration: Theme.anim-fast; }
+
+            FocusRing {
+                active: !root.locked && prev-ta.has-hover;
+                box-width: parent.width;
+                box-height: parent.height;
+                box-radius: parent.border-radius;
+            }
+
             prev-ta := TouchArea {
                 enabled: !root.locked;
                 clicked =>  { popup.show(); }

@@ -13,12 +13,13 @@ export component IconButton inherits Rectangle {
 
     border-radius: Theme.radius-small;
     border-width: Theme.border-width;
-    border-color: Theme.border;
+    border-color: ta.has-hover ? Theme.border-focus : Theme.border;
 
     width: Theme.control-height;
     height: Theme.control-height;
 
     animate background { duration: Theme.anim-fast; }
+    animate border-color { duration: Theme.anim-fast; }
 
     Image {
         source: root.icon;
