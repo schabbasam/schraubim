@@ -17,25 +17,40 @@ and dont look good at all
 component Pill inherits Rectangle {
     in property <string> text;
     in property <bool> active;
+    in property <brush> tint: Theme.accent;
     callback clicked();
+
+    property <float> lightness: root.tint.to-oklch().lightness;
+
+    // tint colored text that stays readable on every background
+    property <brush> readable: root.lightness > 0.65 ? root.tint
+        : root.lightness > 0.3 ? root.tint.brighter(0.6)
+        : Theme.foreground;
+    // text on tint colored background
+    property <brush> on-tint: root.lightness > 0.6 ? Theme.background : Theme.foreground;
 
     height: Theme.control-height * 0.75;
     width: label.preferred-width + 2 * Theme.spacing-large;
-    border-radius: self.height / 2;
-    background: root.active ? Theme.accent
+    background: root.active ? root.tint
         : ta.has-hover ? Theme.control-hover
-        : Theme.control-bg;
+        : Theme.background;
+
+    border-radius: self.height / 2; // makes them completely round
+    border-width: Theme.border-width;
+    border-color: root.active ? Theme.border : root.readable;
+
+    animate background { duration: Theme.anim-fast; }
+    animate border-color { duration: Theme.anim-fast; }
 
     label := Text {
         text: root.text;
-        color: root.active ? Theme.on-accent : Theme.foreground;
+        color: root.active ? root.on-tint : root.readable;
         font-size: Theme.font-size-medium;
         font-weight: Theme.font-weight-medium;
-        
         horizontal-alignment: center;
         vertical-alignment: center;
     }
-
+    
     ta := TouchArea { clicked => { root.clicked(); } }
 }
 
