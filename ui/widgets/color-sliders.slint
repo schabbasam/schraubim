@@ -4,7 +4,7 @@
 import { Theme } from "../theme.slint";
 import { Api } from "../types.slint";
 import { Slider } from "slider.slint";
-import "../assets/fonts/FreeMono.otf";
+import "../assets/fonts/RobotoMono.ttf";
 
 component ChannelRow inherits Rectangle {
     
@@ -44,8 +44,7 @@ component ChannelRow inherits Rectangle {
             text: root.channel-value;
             color: Theme.foreground;
             font-size: Theme.font-size-small;
-            font-weight: Theme.font-weight-normal;
-            font-family: "Free Mono";
+            font-family: Theme.monospace-font;
 
             vertical-alignment: center;
             horizontal-alignment: right;

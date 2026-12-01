@@ -1,6 +1,6 @@
 
 import { Theme } from "../../theme.slint";
-import "../../assets/fonts/FreeMono.otf";
+import "../../assets/fonts/RobotoMono.ttf";
 
 export component TimeAxis inherits Rectangle {
     in property <length> scroll-y;
@@ -14,6 +14,7 @@ export component TimeAxis inherits Rectangle {
     for n in 24 * root.ticks : Rectangle {
         property <bool> hour: mod(n, root.ticks) == 0;
         x: parent.width - self.width;
+        // exact same rounding as for TaskBlock so they are the same
         y: round(n * Theme.resize-step * Theme.hour-height / 60 / 1px) * 1px
             + root.scroll-y + Theme.control-height + 2 * Theme.border-width;
 
@@ -37,7 +38,7 @@ export component TimeAxis inherits Rectangle {
         color: Theme.foreground-muted;
 
         font-size: Theme.font-size-small;
-        font-family: "Free Mono";
+        font-family: Theme.monospace-font;
         text: (h < 10 ? "0" : "") + h + ":00";
     }
 }

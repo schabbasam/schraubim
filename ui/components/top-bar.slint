@@ -4,7 +4,7 @@ import { Button } from "../widgets/button.slint";
 import { Slider } from "../widgets/slider.slint";
 import { CategoryPopup } from "category-popup.slint";
 import { IconButton } from "../widgets/icon-button.slint";
-import "../assets/fonts/FreeMono.otf";
+import "../assets/fonts/RobotoMono.ttf";
 
 export component TopBar inherits Rectangle {
     in property <string> date-text;
@@ -88,7 +88,7 @@ export component TopBar inherits Rectangle {
                     + root.time-text;
                 color: Theme.foreground;
                 font-size: Theme.font-size-medium;
-                font-family: "Free Mono";
+                font-family: Theme.monospace-font;
                 vertical-alignment: center;
             }
 
