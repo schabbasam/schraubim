@@ -1,5 +1,5 @@
 
-import { Theme } from "../theme.slint";
+import { Theme, FocusRing } from "../theme.slint";
 import { CategoryItem } from "../types.slint";
 
 export component CategorySelect inherits Rectangle {
@@ -33,9 +33,9 @@ export component CategorySelect inherits Rectangle {
 
     border-radius: Theme.radius-small;
     border-width: Theme.border-width;
-    border-color: !enabled ? Theme.control-disabled
-                : has-hover ? Theme.control-hover
-                : Theme.control-bg;
+    border-color: !enabled ? Theme.border-disabled
+                : has-hover ? Theme.border-focus
+                : Theme.border;
 
     background: !enabled ? Theme.control-disabled
               : has-hover ? Theme.control-hover
@@ -43,6 +43,13 @@ export component CategorySelect inherits Rectangle {
     
     animate border-color { duration: Theme.anim-fast; }
     animate background { duration: Theme.anim-fast; }
+    
+    FocusRing {
+        active: root.has-hover && root.enabled;
+        box-width: root.width;
+        box-height: root.height;
+        box-radius: root.border-radius;
+    }
 
     HorizontalLayout {
         padding-left: Theme.spacing-medium;

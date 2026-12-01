@@ -1,5 +1,5 @@
 // widgets/button.slint
-import { Theme } from "../theme.slint";
+import { Theme, FocusRing } from "../theme.slint";
 
 export component Button inherits Rectangle {
     in property <string> text;
@@ -28,17 +28,11 @@ export component Button inherits Rectangle {
     animate background { duration: Theme.anim-fast; }
     animate border-color { duration: Theme.anim-fast; }
 
-    // focus ring
-    Rectangle {
-        visible: has-hover && root.enabled;
-        border-radius: root.border-radius + Theme.focus-ring-width;
-        border-width: Theme.focus-ring-width;
-        border-color: Theme.border-focus;
-        background: transparent;
-        x: - Theme.focus-ring-width; 
-        y: - Theme.focus-ring-width;
-        width: parent.width + 2 * Theme.focus-ring-width;
-        height: parent.height + 2 * Theme.focus-ring-width;
+    FocusRing {
+        active: root.has-hover && root.enabled;
+        box-width: root.width;
+        box-height: root.height;
+        box-radius: root.border-radius;
     }
 
     Text {

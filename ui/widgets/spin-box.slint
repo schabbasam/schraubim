@@ -1,5 +1,5 @@
 
-import { Theme } from "../theme.slint";
+import { Theme, FocusRing } from "../theme.slint";
 
 export component SpinBox inherits Rectangle {
 
@@ -34,19 +34,12 @@ export component SpinBox inherits Rectangle {
     animate border-color { duration: Theme.anim-fast; }
     animate background { duration: Theme.anim-fast; }
 
-    // focus ring
-    Rectangle {
-        visible: (root.has-focus || root.has-hover) && root.enabled;
-        x: - Theme.focus-ring-width;
-        y: - Theme.focus-ring-width;
-        width: parent.width + 2 * Theme.focus-ring-width;
-        height: parent.height + 2 * Theme.focus-ring-width;
-        border-radius: root.border-radius + Theme.focus-ring-width;
-        border-width: Theme.focus-ring-width;
-        border-color: Theme.border-focus;
-        background: transparent;
+    FocusRing {
+        active: (root.has-focus || root.has-hover) && root.enabled;
+        box-width: root.width;
+        box-height: root.height;
+        box-radius: root.border-radius;
     }
-
 
     public function update-value(value: int) {
         if root.read-only || !root.enabled {

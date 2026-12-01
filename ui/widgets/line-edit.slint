@@ -1,6 +1,6 @@
 // line-edit.slint
 
-import { Theme } from "../theme.slint";
+import { Theme, FocusRing } from "../theme.slint";
 import { Api } from "../types.slint";
 
 export component LineEdit inherits Rectangle {
@@ -41,18 +41,12 @@ export component LineEdit inherits Rectangle {
               :              Theme.control-bg;
     animate border-color { duration: Theme.anim-fast; }
     animate background  { duration: Theme.anim-fast; }
-
-    // ---- focus ring ----
-    focus-ring := Rectangle {
-        visible: (root.has-focus || root.has-hover) && root.enabled;
-        x: -Theme.focus-ring-width;
-        y: -Theme.focus-ring-width;
-        width: parent.width + 2 * Theme.focus-ring-width;
-        height: parent.height + 2 * Theme.focus-ring-width;
-        border-radius: root.border-radius;
-        border-width: Theme.focus-ring-width;
-        border-color: Theme.border-focus;
-        background: transparent;
+    
+    focus-ring := FocusRing {
+        active: (root.has-focus || root.has-hover) && root.enabled;
+        box-width: root.width;
+        box-height: root.height;
+        box-radius: root.border-radius;
     }
 
     // ---- hover detection over the padding (not the text) ----

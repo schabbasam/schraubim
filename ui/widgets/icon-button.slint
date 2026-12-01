@@ -1,5 +1,5 @@
 
-import { Theme } from "../theme.slint";
+import { Theme, FocusRing } from "../theme.slint";
 
 export component IconButton inherits Rectangle {
     in property <image> icon;
@@ -7,19 +7,18 @@ export component IconButton inherits Rectangle {
     callback clicked();
 
 
-    background: ta.pressed ? Theme.accent-pressed 
+    background: ta.pressed ? Theme.control-pressed 
               : ta.has-hover ? Theme.control-hover
               : Theme.control-bg;
 
     border-radius: Theme.radius-small;
-    border-width: ta.has-hover ? Theme.focus-ring-width : Theme.border-width;
-    border-color: ta.has-hover ? Theme.border-focus : Theme.border;
+    border-width: Theme.border-width;
+    border-color: Theme.border;
 
     width: Theme.control-height;
     height: Theme.control-height;
 
     animate background { duration: Theme.anim-fast; }
-    animate border-color { duration: Theme.anim-fast; }
 
     Image {
         source: root.icon;
@@ -30,19 +29,11 @@ export component IconButton inherits Rectangle {
         y: (root.height - self.height) / 2;
     }
 
-    // focus ring
-    Rectangle {
-        visible: ta.has-hover;
-        
-        border-radius: root.border-radius + Theme.focus-ring-width;
-        border-width: Theme.focus-ring-width;
-        border-color: Theme.border-focus;
-        background: transparent;
-        
-        x: - Theme.focus-ring-width; 
-        y: - Theme.focus-ring-width;
-        width: parent.width + 2 * Theme.focus-ring-width;
-        height: parent.height + 2 * Theme.focus-ring-width;
+    FocusRing {
+        active: ta.has-hover;
+        box-width: root.width;
+        box-height: root.height;
+        box-radius: root.border-radius;
     }
 
     ta := TouchArea {

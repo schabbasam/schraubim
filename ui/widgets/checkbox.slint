@@ -1,5 +1,5 @@
 
-import { Theme } from "../theme.slint";
+import { Theme, FocusRing } from "../theme.slint";
 
 // a custom CheckBox to make it fit my theme
 // there is no text on purpose, just like in SpinBox
@@ -27,18 +27,25 @@ export component CheckBox inherits Rectangle {
     height: Theme.checkbox-size;
     
     border-radius: Theme.radius-small;
-    border-width: Theme.focus-ring-width;
+    border-width: Theme.border-width;
     border-color: !enabled ? Theme.border-disabled
-                : (checked || has-hover) ? Theme.border-focus
+                : (checked || effective-hover) ? Theme.border-focus
                 : Theme.border;
 
     background: !enabled ? Theme.control-disabled
               : checked ? Theme.accent
-              : has-hover ? Theme.control-hover
+              : effective-hover ? Theme.control-hover
               : Theme.control-bg;
 
     animate background { duration: Theme.anim-medium; }
     animate border-color { duration: Theme.anim-fast; }
+
+    FocusRing {
+        active: root.effective-hover;
+        box-width: root.width;
+        box-height: root.height;
+        box-radius: root.border-radius;
+    }
     
     // this is basically the same as an svg
     // it is like a pen that draws lines
