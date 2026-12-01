@@ -85,6 +85,22 @@ export component TaskBlock inherits Rectangle {
     property <color> edge: form.color-brush.to-oklch().lightness > 0.6
         ? form.color-brush.darker(0.3) : form.color-brush.brighter(0.4);
 
+    property <length> time-avail: root.width - 4 * Theme.border-width - 2 * Theme.spacing-small;
+    property <string> time-start: TimeFormat.hhmm(root.live-start);
+    property <string> time-end: TimeFormat.hhmm(root.live-start + root.live-duration);
+
+    property <TimeMode> time-mode:
+        (!root.calendar-mode || root.exact-height < Theme.time-min-height) ? TimeMode.hidden
+        : root.time-avail >= time-probe.preferred-width + Theme.time-icon-size
+            + Theme.spacing-small + Theme.time-comfort-margin ? TimeMode.one-row-icon
+        : root.time-avail >= time-probe.preferred-width ? TimeMode.one-row
+        : root.exact-height >= Theme.time-min-height-two-rows ? TimeMode.two-rows
+        : TimeMode.one-row; // if it is still too short, do single row elided
+
+    property <bool> show-category: form.category-name != ""
+        && root.height > Theme.category-min-height
+            + (root.time-mode == TimeMode.two-rows ? Theme.time-row-height : 0px);
+
     function begin-resize(from-top: bool, pointer-y: length) {
         root.resizing = true;
         root.resize-from-top = from-top;
@@ -114,15 +130,10 @@ export component TaskBlock inherits Rectangle {
         root.end-resize();
     }
 
-    pure function format-time-display(m: int) -> string {
-        // floor function just rounds down to the nearest int
-        return (
-            (floor(m / 60) < 10 ? "0" : "")
-            + floor(m / 60)
-            + ":"
-            + (mod(m, 60) < 10 ? "0" : "")
-            + mod(m, 60)
-        );
+    // measures the one-row text, never shown
+    time-probe := TimeLabel {
+        visible: false;
+        text: root.time-start + " - " + root.time-end;
     }
 
     // bars that show the resizable edge on hover / while resizing
