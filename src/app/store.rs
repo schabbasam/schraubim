@@ -57,8 +57,8 @@ impl Store {
     
     // the panel with shorter column_height
     // used to balance the mansory layout
-    pub fn shorter_panel_column(&self, hour_h: f32, min_h: f32) -> &Rc<VecModel<TaskForm>> {
-        if column_height(&self.left, hour_h, min_h) <= column_height(&self.right, hour_h, min_h) {
+    pub fn shorter_panel_column(&self, hour_h: f32) -> &Rc<VecModel<TaskForm>> {
+        if column_height(&self.left, hour_h) <= column_height(&self.right, hour_h) {
             &self.left
         } else {
             &self.right
@@ -74,10 +74,10 @@ impl Store {
     }
 
     // evenly distribute all panel tasks
-    pub fn balance_columns(&self, hour_h: f32, min_h: f32) {
+    pub fn balance_columns(&self, hour_h: f32) {
         let mut all: Vec<TaskForm> = self.left.iter()
             .chain(self.right.iter()).collect();
-        let h = |t: &TaskForm| task_height_px(t.duration, hour_h, min_h);
+        let h = |t: &TaskForm| task_height_px(t.duration, hour_h);
         
         // this is how to sort floats in rust since there is no .sort() function
         all.sort_by(|a, b| h(b).total_cmp(&h(a))); // sort by hight descending
@@ -101,9 +101,9 @@ impl Store {
 }
 
 // sum of all task's task_height_px
-pub fn column_height(m: &VecModel<TaskForm>, hour_h: f32, min_h: f32) -> f32 {
+pub fn column_height(m: &VecModel<TaskForm>, hour_h: f32) -> f32 {
     // for each task t, do task_height_px() and sum it up
-    m.iter().map(|t| task_height_px(t.duration, hour_h, min_h)).sum()
+    m.iter().map(|t| task_height_px(t.duration, hour_h)).sum()
 }
 
 

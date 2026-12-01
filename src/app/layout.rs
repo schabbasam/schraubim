@@ -14,28 +14,8 @@ pub fn normalize_duration(d: i32) -> i32 {
     ((d + STEP - 1) / STEP * STEP).clamp(STEP, DAY_MINUTES) // clamp(min, max)
 }
 
-// insert a y-coordinate where you want to put the task
-// returns the index where the new item should be
-pub fn insertion_index(col: &VecModel<TaskForm>, y: f32, hour_h: f32, min_h: f32, gap: f32) -> usize {
-    let mut top = gap; // the gap above the first task
-    for (i, t) in col.iter().enumerate() { // for each task (i is index, t is task)
-        // calculating the height of t
-        let h = task_height_px(t.duration, hour_h, min_h);
-        // if y is above the midpoint of the task
-        if y < top + h / 2.0 {
-            // insert above this task
-            return i;
-        }
-        // otherwise, advance to the next task
-        top += h + gap;
-    }
-    // row count is the VecModel's item count
-    // cant use .len() because its not a plain Vec
-    col.row_count()
-}
-
 pub fn insertion_index_shifted(
-    col: &VecModel<TaskForm>, y: f32, hour_h: f32, min_h: f32,
+    col: &VecModel<TaskForm>, y: f32, hour_h: f32,
     gap: f32, cur: i32, extra: f32, dragged: i32, filter: i32
 ) -> usize {
     let mut top = gap;
@@ -47,7 +27,7 @@ pub fn insertion_index_shifted(
             top += extra;
             gap_added = true;
         }
-        let h = task_height_px(t.duration, hour_h, min_h);
+        let h = task_height_px(t.duration, hour_h);
         if y < top + h / 2.0 { return i; }
         top += h + gap;
     }
@@ -136,9 +116,6 @@ pub fn update_all_limits(sched: &VecModel<TaskForm>) {
     }
 }
 
-pub fn task_height_px(duration: i32, hour_h: f32, min_h: f32) -> f32 {
-    let height = (duration as f32 / 60.0) * hour_h;
-    height.max(min_h)
+pub fn task_height_px(duration: i32, hour_h: f32) -> f32 {
+    ((duration as f32 / 60.0) * hour_h).round().max(1.0)
 }
-
-

@@ -133,8 +133,8 @@ export component TaskPanel inherits Rectangle {
     property <int> slot-col: 0;
     property <int> slot-index: -1;
     property <length> box-height: max(
-        Theme.task-block-min-height,
-        DragState.duration * Theme.hour-height / 60
+        1px,
+        round(DragState.duration * Theme.hour-height / 60 / 1px) * 1px
     );
     property <length> extra: root.box-height + Theme.spacing-medium;
     

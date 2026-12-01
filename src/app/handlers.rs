@@ -38,7 +38,6 @@ pub fn wire_all(app: &MainWindow, store: Store) {
 // let else blocks with return 0 would return a valid lied value,
 // lets just write these fallbacks
 const FALLBACK_HOUR_HEIGHT: f32 = 50.0;
-const FALLBACK_MIN_HEIGHT:  f32 = 40.0;
 const FALLBACK_PANEL_GAP:   f32 = 8.0;
 const FALLBACK_TASK_COLOR: SlintColor = SlintColor::from_rgb_u8(255, 0, 0);
 
@@ -72,9 +71,6 @@ impl UiMetrics {
     fn hour_height(&self) -> f32 {
         self.get(|a| a.get_hour_height(), FALLBACK_HOUR_HEIGHT)
     }
-    fn min_height(&self) -> f32 {
-        self.get(|a| a.get_task_block_min_height(), FALLBACK_MIN_HEIGHT)
-    }
     fn panel_gap(&self) -> f32 {
         self.get(|a| a.get_panel_gap(), FALLBACK_PANEL_GAP)
     }
@@ -82,7 +78,7 @@ impl UiMetrics {
         self.get(|a| a.get_default_task_color(), FALLBACK_TASK_COLOR)
     }
     fn task_height(&self, duration: i32) -> f32 {
-        task_height_px(duration, self.hour_height(), self.min_height())
+        task_height_px(duration, self.hour_height())
     }
 
 }
@@ -159,7 +155,7 @@ fn on_task_created(app: &MainWindow, store: &Store, draft: TaskDraft, task: &Tas
     };
 
     store
-        .shorter_panel_column(m.hour_height(), m.min_height())
+        .shorter_panel_column(m.hour_height())
         .push(form);
 
     set_status(app, "task created", false);
@@ -208,7 +204,6 @@ fn wire_panel_slot_index(api: &Api, store: Store, m: UiMetrics) {
             store.panel_column(col),
             y,
             m.hour_height(),
-            m.min_height(),
             m.panel_gap(),
             current,
             extra,
@@ -485,6 +480,6 @@ fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: Slint
 
 fn wire_balance_panel(app: &MainWindow, store: Store, m: UiMetrics) {
     app.on_balance_panel(move || {
-        store.balance_columns(m.hour_height(), m.min_height());
+        store.balance_columns(m.hour_height());
     });
 }

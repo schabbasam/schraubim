@@ -51,12 +51,10 @@ export component TaskBlock inherits Rectangle {
     property <length> exact-height: root.calendar-mode
         ? round((root.live-start + root.live-duration) * Theme.hour-height / 60 / 1px) * 1px
             - root.top-px
-        : root.live-duration * Theme.hour-height / 60;
+        : max(1px, round(root.live-duration * Theme.hour-height / 60 / 1px) * 1px);
 
     width: Theme.task-block-width;
-    height: root.calendar-mode
-        ? root.exact-height
-        : max(Theme.task-block-min-height, root.exact-height);
+    height: root.exact-height;
     
     clip: true;
     background: form.color-brush;
@@ -140,7 +138,7 @@ export component TaskBlock inherits Rectangle {
             color: root.text-color;
             horizontal-alignment: center;
             overflow: elide;
-            font-size: Theme.font-size-medium;
+            font-size: min(Theme.font-size-medium, max(8px, root.height * 0.55));
             font-weight: Theme.font-weight-normal;
         }
 
