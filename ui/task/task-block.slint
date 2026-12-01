@@ -165,8 +165,9 @@ export component TaskBlock inherits Rectangle {
             font-size: min(Theme.font-size-medium, max(8px, root.height * 0.55));
             font-weight: Theme.font-weight-normal;
         }
-
-        if root.height > 52px && form.category-name != "" : Text {
+        
+        // category
+        if root.show-category : Text {
             text: form.category-name;
             color: root.text-color.with-alpha(0.7);
             font-size: Theme.font-size-small;
@@ -175,26 +176,35 @@ export component TaskBlock inherits Rectangle {
         }
 
         // time span
-        // because an invisible text still takes up space, it should be a conditional element
-        if root.calendar-mode && root.exact-height > 36px : HorizontalLayout {
+        if root.time-mode == TimeMode.two-rows : VerticalLayout {
+            TimeLabel {
+                text: root.time-start;
+                color: root.text-color.with_alpha(0.7);
+            }
+            TimeLabel {
+                text: root.time-end;
+                color: root.text-color.with_alpha(0.7);
+            }
+        }
+        if root.time-mode == TimeMode.one-row
+                || root.time-mode == TimeMode.one-row-icon 
+                : HorizontalLayout {
             alignment: center;
             spacing: Theme.spacing-small;
-
-            Image {
-                width: 11px;
+            
+            // icon
+            if root.time-mode == TimeMode.one-row-icon : Image {
+                width: Theme.time-icon-size;
                 source: @image-url("../assets/icons/clock.svg");
                 colorize: root.text-color.with-alpha(0.7);
             }
-            Text {
-                text: root.format-time-display(root.live-start)
-                    + " - " + root.format-time-display(root.live-start + root.live-duration);
+            
+            TimeLabel {
+                text: root.time-start + " - " + root.time-end;
                 color: root.text-color.with-alpha(0.7);
-                font-family: Theme.monospace-font;
-                font-size: Theme.font-size-small;
-                font-weight: Theme.font-weight-bold;
-                vertical-alignment: center;
             }
         }
+
     }
 
     da := DragArea {

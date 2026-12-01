@@ -13,6 +13,7 @@
         1. narrow, times are in two rows, no icon
         2. mid, times are in one row, no icon
         3. very wide (wide enough to not look cluttered), one row and icon
+- all the texts in TaskBlock are way too close to the borders when elided, so that the first letter is cut off, if it doesnt fit anyways, it should have a little padding on the left and right
 
 ## future features
 - Recurrence (important, probably needs a big rework for everything) (3. priority)
