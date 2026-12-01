@@ -30,6 +30,12 @@ pub const MAX_CATEGORY_NAME: usize = 20;
 static NEXT_TASK_ID: AtomicU64 = AtomicU64::new(1);
 static NEXT_CATEGORY_ID: AtomicU64 = AtomicU64::new(1);
 
+pub fn allocate_task_id() -> u64 {
+    // reminder: this function works on Atomics and returns the current value
+    // while also adding to the next value
+    NEXT_TASK_ID.fetch_add(1, Ordering::Relaxed)
+}
+
 impl Task {
 
     pub fn validate_title(title: &str) -> Result<(), String> {
@@ -57,8 +63,7 @@ impl Task {
 
         Self::validate_title(&title)?;
 
-        // every time this thing is read, it returns the old value and adds +1 to it for later
-        let id = NEXT_TASK_ID.fetch_add(1, Ordering::Relaxed);
+        let id = allocate_task_id();
 
         Ok(Self {
             id, title, 
