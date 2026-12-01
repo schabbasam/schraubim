@@ -154,13 +154,24 @@ export component TaskBlock inherits Rectangle {
 
         // time span
         // because an invisible text still takes up space, it should be a conditional element
-        if root.calendar-mode && root.exact-height > 36px : Text {
-            text: root.format-time-display(root.live-start)
-                + " - " + root.format-time-display(root.live-start + root.live-duration);
-            color: root.text-color.with-alpha(0.7);
-            font-size: Theme.font-size-small;
-            font-weight: Theme.font-weight-normal;
-            horizontal-alignment: center;
+        if root.calendar-mode && root.exact-height > 36px : HorizontalLayout {
+            alignment: center;
+            spacing: Theme.spacing-small;
+
+            Image {
+                width: 11px;
+                source: @image-url("../assets/icons/clock.svg");
+                colorize: root.text-color.with-alpha(0.7);
+            }
+            Text {
+                text: root.format-time-display(root.live-start)
+                    + " - " + root.format-time-display(root.live-start + root.live-duration);
+                color: root.text-color.with-alpha(0.7);
+                font-family: Theme.monospace-font;
+                font-size: Theme.font-size-small;
+                font-weight: Theme.font-weight-bold;
+                vertical-alignment: center;
+            }
         }
     }
 
