@@ -50,9 +50,15 @@ export component Slider inherits Rectangle {
         let t = clamp((x - root.handle-width / 2) / root.travel, 0, 1);
         
         // actual raw value rounded to step to create the snap
-        let v = round(
-            (root.minimum + t * (root.maximum - root.minimum)) / root.step
-        ) * root.step;
+        let v = t <= 0 ? root.minimum
+            : t >= 1 ? root.maximum
+            : clamp(
+                round(
+                    (root.minimum + t * (root.maximum - root.minimum)) / root.step
+                ) * root.step,
+                root.minimum,
+                root.maximum
+            );
 
         // only fire the callback if the value changed
         if v != root.value { root.edited(v) }

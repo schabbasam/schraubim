@@ -12,7 +12,7 @@ export component ScrollBar inherits Rectangle {
 
     width: Theme.scrollbar-width;
     background: Theme.background;
-    visible: root.max-scroll > 0px;
+    visible: root.max-scroll > 0.5px; // ignore sub-pixel float errors
 
     Rectangle {
         x: 1px;
