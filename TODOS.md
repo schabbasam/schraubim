@@ -32,6 +32,7 @@
     - the triangle can be rotated to pick a color from the ring
     - the triangle also has a little movable dot that can be dragged (or clicked) anywhere inside the 3 point gradient
     - im not sure if this is way too overkill or even doable in the first place or if it is intuitive
+- clean up and sort theme.slint, and try to reduce numbers (make properties point at each other if it makes sense)
 
 ## very distant future features
 - also add a month view, like a standard calendar, and briefly show the names and color of the tasks in them (maybe scrollable)
