@@ -3,15 +3,14 @@ use slint::{ Model, VecModel };
 use crate::TaskForm;
 
 pub const DAY_MINUTES: i32 = 1440;
-pub const STEP: i32 = 10;
+pub const STEP: i32 = 1; // smallest allowed duration unit
 pub const DEFAULT_DURATION: i32 = 60;
 
 pub fn normalize_duration(d: i32) -> i32 {
     // if duration d is smaller or equal 0, it is the default duration
     let d = if d <= 0 { DEFAULT_DURATION } else { d };
-    // first it rounds up to a multiple of STEP
     // then clamp to STEP and DAY_MINUTES (cant get hight or lower than these)
-    ((d + STEP - 1) / STEP * STEP).clamp(STEP, DAY_MINUTES) // clamp(min, max)
+    d.clamp(STEP, DAY_MINUTES) // clamp(min, max)
 }
 
 pub fn insertion_index_shifted(

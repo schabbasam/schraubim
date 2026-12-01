@@ -4,7 +4,7 @@ import "../../assets/fonts/RobotoMono.ttf";
 
 export component TimeAxis inherits Rectangle {
     in property <length> scroll-y;
-    property <int> ticks: round(60 / Theme.resize-step); // marks per hour, follows resize step
+    property <int> ticks: round(60 / Theme.tick-step); // marks per hour, follows resize step
 
     width: Theme.time-axis-width;
     background: Theme.surface;
@@ -15,7 +15,7 @@ export component TimeAxis inherits Rectangle {
         property <bool> hour: mod(n, root.ticks) == 0;
         x: parent.width - self.width;
         // exact same rounding as for TaskBlock so they are the same
-        y: round(n * Theme.resize-step * Theme.hour-height / 60 / 1px) * 1px
+        y: round(n * Theme.tick-step * Theme.hour-height / 60 / 1px) * 1px
             + root.scroll-y + Theme.control-height + 2 * Theme.border-width;
 
         // make the marks for hours bigger

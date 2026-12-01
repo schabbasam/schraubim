@@ -85,7 +85,12 @@ export global Theme {
     );
 
     // ---- misc ----
-    in property <int> resize-step:     10;
+    // resize steps depend on the zoom level: zoomed in = free, medium = 5, zoomed out = 10
+    out property <int> resize-step: hour-height >= 100px ? 1
+                                  : hour-height >= 60px  ? 5
+                                  : 10;
+    out property <int> tick-step: max(resize-step, 5); // 5 or more
+
     out property <length> column-width: task-block-width + 2 * border-width;
     out property <length> scroll-edge:  50px;
     out property <length> scroll-speed: 12px;
