@@ -1,6 +1,18 @@
 
 import { Theme } from "../foundation/theme.slint";
+import { TimeFormat } from "../foundation/time-format.slint";
 import { TaskForm, Api, DragState } from "../foundation/types.slint";
+
+enum TimeMode { hidden, two-rows, one-row, one-row-icon }
+
+component TimeLabel inherits Text {
+    font-family: Theme.monospace-font;
+    font-size: Theme.font-size-time;
+    font-weight: Theme.font-weight-bold; // weight doesnt affect custom fonts 😢 
+    vertical-alignment: center;
+    horizontal-alignment: center;
+    overflow: elide;
+}
 
 export component TaskBlock inherits Rectangle {
     in-out property <TaskForm> form;
