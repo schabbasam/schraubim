@@ -30,18 +30,23 @@ export component WeekGrid inherits VerticalLayout {
     property <bool> drag-active: root.hover-col >= 0 // if drag is in a column da
         || top-zone.has-drag || bottom-zone.has-drag; // or in the scroll zones
     
+    function snap-minutes(content-y: length) -> int {
+        return round(
+            (content-y - DragState.grab-y) / Theme.hour-height * 60 / Theme.resize-step
+        ) * Theme.resize-step;
+    }
 
+    function update-preview(col: int, view-y: length) {
+        root.preview-col = clamp(col, 0, 6); // just to be safe
+        root.last-view-y = view-y;
+        root.preview-start = Api.preview-start(
+            DragState.id, root.preview-col, root.week-offset,
+            root.snap-minutes(view-y - fl.content-y)
+        );
+    }
 
     function place(id: int, col: int, y: length) {
-        root.task-placed(
-            id,
-            clamp(col, 0, 6),
-            round(
-                (y - DragState.grab-y)
-                / Theme.hour-height * 60
-                / Theme.resize-step
-            ) * Theme.resize-step
-        );
+        root.task-placed(id, clamp(col, 0, 6), root.snap-minutes(y));
     }
     
     // looks crazy, but it is kinda simple
@@ -80,6 +85,9 @@ export component WeekGrid inherits VerticalLayout {
                         min(0px, fl.height - fl.content-height),
                         0px
                     );
+                    if root.drag-active {
+                        root.update-preview(root.preview-col, root.last-view-y);
+                    }
                 }
             }
             
@@ -96,10 +104,29 @@ export component WeekGrid inherits VerticalLayout {
                     x: i * Theme.column-width;
                     y: 0px;
                     highlighted: i == root.today-column;
-
-                    dropped(id, col, y) => {
-                        root.place(id, col, y);
+                    hovered(y) => { root.update-preview(i, y + fl.content-y); }
+                    dropped(id, col, y) => { root.place(id, col, y); }
+                    drag-changed(on) => {
+                        if on { 
+                            root.hover-col = i;
+                        } else if root.hover-col == i {
+                            root.hover-col = -1
+                        }
                     }
+                }
+                
+                // preview rect
+                Rectangle {
+                    visible: root.drag-active && root.preview-start >= 0;
+                    x: root.preview-col * Theme.column-width + 2 * Theme.border-width;
+                    y: round(root.preview-start * Theme.hour-height / 60 / 1px) * 1px;
+                    width: Theme.task-block-width;
+                    height: DragState.duration * Theme.hour-height / 60;
+                    background: DragState.colors.preview;
+                    
+                    border-width: Theme.focus-ring-width;
+                    border-color: DragState.colors.border;
+                    border-radius: Theme.radius-small;
                 }
 
                 for task in root.scheduled-tasks : TaskBlock {
@@ -130,6 +157,10 @@ export component WeekGrid inherits VerticalLayout {
                 height: Theme.scroll-edge;
                 
                 can-drop(event) => {
+                    root.update-preview(
+                        floor(event.position.x / Theme.column-width),
+                        event.position.y
+                    );
                     return event.proposed-action;
                 }
                 dropped(event) => {
@@ -148,6 +179,10 @@ export component WeekGrid inherits VerticalLayout {
                 height: Theme.scroll-edge;
                 
                 can-drop(event) => {
+                    root.update-preview(
+                        floor(event.position.x / Theme.column-width),
+                        event.position.y + self.y
+                    );
                     return event.proposed-action;
                 }
                 dropped(event) => {
