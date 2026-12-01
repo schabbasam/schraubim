@@ -27,8 +27,9 @@ export component Slider inherits Rectangle {
     }
 
     property <length> handle-width: 6px;
-    property <length> handle-height: root.pressed ? 24px : 20px;
-    animate handle-height { duration: Theme.anim-fast; easing: ease-out-quart; }
+    property <length> handle-height: root.has-hover ? 24px : 16px;
+    // this animation is pretty good looking
+    animate handle-height { duration: Theme.anim-medium * 2; easing: ease-in-out-back; }
 
     // this is the horizontal distaance the handle's center can move
     // basically, the handle center moves between handle-size/2 and width - handle-size/2
@@ -71,7 +72,7 @@ export component Slider inherits Rectangle {
             background: #ffffff;
             border-radius: parent.border-radius;
             opacity: (root.change-on-hover && root.has-hover) ? 0.1 : 0;
-            animate opacity { duration: Theme.anim-fast; }
+            animate opacity { duration: Theme.anim-medium * 2; easing: ease-in-out-back; }
         }
     }
 
@@ -88,8 +89,8 @@ export component Slider inherits Rectangle {
         border-width: Theme.border-width;
         border-color: Theme.background;
         
-        // should match with scroll bar
-        background: (root.has-hover || root.pressed) ? Theme.accent-hover : Theme.foreground-muted;
+        // i dont like big color changes on hover for the handle
+        background: (root.has-hover || root.pressed) ? Theme.foreground : Theme.foreground-muted;
         animate background { duration: Theme.anim-fast; easing: ease-in-out; }
     }
 
