@@ -5,3 +5,4 @@ pub mod layout;
 pub mod store;
 pub mod visuals;
 pub mod clock;
+pub mod recurrence;
