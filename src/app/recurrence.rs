@@ -244,4 +244,21 @@ pub fn apply_time(store: &Store, s_id: i32, source_id: i32, start: i32, dur: i32
     }
 }
 
+// synchronise shared properties with sibling occurences
+pub fn sync_shared_fiels(store: &Store, src: &TaskForm) {
+    for i in 0..store.scheduled.row_count() {
+        let Some(mut t) = store.scheduled.row_data(i) else { continue };
+        
+        // only tasks from the same series, excluding the edited taskt itself
+        if t.series != src.series || t.id == src.id { continue; }
 
+        t.title = src.title.clone();
+        t.description = src.description.clone();
+        t.category = src.category; // no need for clone, this is an i32 id
+        t.category_name = src.category_name.clone();
+        t.color = src.color.clone();
+        t.color_brush = src.color_brush.clone();
+
+        store.scheduled.set_row_data(i, t);
+    }
+}
