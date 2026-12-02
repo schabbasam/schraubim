@@ -3,7 +3,9 @@
 use std::collections::{ HashMap, HashSet };
 use slint::Model;
 use crate::core::time::{ Recurrence, Weekday };
+use crate::core::task::allocate_task_id;
 use crate::TaskForm;
+use crate::app::clock::DAY_NAMES;
 use crate::app::store::Store;
 use crate::app::layout::{ range_is_free, update_all_limits };
 
@@ -262,3 +264,16 @@ pub fn sync_shared_fiels(store: &Store, src: &TaskForm) {
         store.scheduled.set_row_data(i, t);
     }
 }
+
+// record that a task of series was manually moved
+pub fn note_moved(store: &Store, s_id: i32, from: (i32, i32), to: (i32, i32)) {
+    // no movement -> nothing to do
+    if from == to { return; }
+
+    if let Some(s) = store.series.borrow_mut().get_mut(&s_id) {
+        s.skipped.insert(from); // don't recreate the slot we left
+        s.skipped.remove(&to);
+    }
+}
+
+
