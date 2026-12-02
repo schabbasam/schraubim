@@ -219,3 +219,15 @@ pub fn can_apply_time(store: &Store, s_id: i32, source_id: i32, start: i32, dur:
     }
     Ok(())
 }
+
+// actually apply a new (start, dur) to every occurence in the series
+// except source_id (it already gets updated by the caller)
+pub fn apply_time(store: &Store, s_id: i32, source_id: i32, start: i32, dur: i32) {
+    for i in 0..store.scheduled.row_count() {
+        let Some(mut t) = store.scheduled.row_data(i) else { continue };
+        
+        // skip rows of
+        if t.series != s_id || t.id == source_id
+            || (t.start_minute == start && t.duration == dur) { continue; }
+    }
+}
