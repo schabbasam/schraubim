@@ -5,6 +5,7 @@ use slint::Model;
 use crate::core::time::{ Recurrence, Weekday };
 use crate::TaskForm;
 use crate::app::store::Store;
+use crate::app::layout::{ range_is_free, update_all_limits };
 
 // ---- constants ----
 pub const WEEK_DAYS: i32 = 7;
@@ -120,7 +121,8 @@ pub fn start_series(store: &Store, form: &mut TaskForm) {
 // delete the series with every task that belongs to it
 // except those with keep_id (currently being modified)
 pub fn dissolve(store: &Store, sid: i32, keep_id: i32) {
-
+    
+    // the indices of tasks in scheduled that need to be deleted
     let rows: Vec<usize> = store.scheduled.iter().enumerate()
         .filter(|(_, t)| t.series == sid && t.id != keep_id)
         .map(|(i, _)| i)
@@ -134,4 +136,62 @@ pub fn dissolve(store: &Store, sid: i32, keep_id: i32) {
     
     // delete the series itself
     store.series.borrow_mut().remove(&sid);
+}
+
+// called when user changes the recurrence setting on existing task
+pub fn restart_series(store: &Store, form: &mut TaskForm) {
+
+    // throw away the old thing
+    dissolve(store, form.series, form.id);
+    
+    // 0 means not part of any series, but it'll be overwritten by start_series
+    form.series = 0;
+    if form.repeat { start_series(store, form); }
+}
+
+// called when user navigates to a new week
+// the occurences are lazy loaded
+pub fn materialize_week(store: &Store, week: i32) {
+    
+    // snapshot of the series ids so we can borrow store.series mutably inside the loop
+    // we get the Ref, iterate over &keys, copy them and collect into a Vec with keys (= ids)
+    let ids: Vec<i32> = store.series.borrow().keys().copied().collect();
+
+    for s_id in ids {
+        
+        // skip iteration if s_id isn't saved in series
+        let Some(series) = store.series.borrow().get(&s_id).cloned() else { continue };
+
+        // skip the week if this series isn't active in it
+        if !series.occurs_in_week(week) { continue; }
+
+        // find any existing task of this series to use as a template
+        let Some(template) = store.scheduled.iter().find(|t| t.series == s_id) else {
+            // borrow_mut gets the mutable access to series and then it gets removed
+            store.series.borrow_mut().remove(&s_id);
+            continue;
+        };
+        
+        // try every weekday column
+        for col in 0..WEEK_DAYS {
+            if !day_set(series.mask, col) { continue; }
+
+            if series.skipped.contains(&(week, col)) { continue; }
+            if store.scheduled.iter()
+                .any(|t| t.series == s_id && t.week == week && t.column == col) { continue; }
+            
+            if !range_is_free(&store.scheduled, 0, col, week, series.start, series.duration) {
+                continue;
+            }
+
+            let mut form = template.clone();
+            form.id = allocate_task_id() as i32; // brand new id
+            form.column = col;
+            form.week = week;
+            form.start_minute = series.start;
+            form.duration = series.duration;
+            form.completed = false;
+            store.scheduled.push(form);
+        }
+    }
 }
