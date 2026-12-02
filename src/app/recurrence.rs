@@ -224,10 +224,24 @@ pub fn can_apply_time(store: &Store, s_id: i32, source_id: i32, start: i32, dur:
 // except source_id (it already gets updated by the caller)
 pub fn apply_time(store: &Store, s_id: i32, source_id: i32, start: i32, dur: i32) {
     for i in 0..store.scheduled.row_count() {
+        // copy of the current task
         let Some(mut t) = store.scheduled.row_data(i) else { continue };
         
-        // skip rows of
+        // skip different series, source_id and rows that already have the target time
         if t.series != s_id || t.id == source_id
             || (t.start_minute == start && t.duration == dur) { continue; }
+        
+        // update time values
+        t.start_minute = start;
+        t.duration = dur;
+        store.scheduled.set_row_data(i, t);
+    }
+    
+    // update cached time on the series so future functions check the new value
+    if let Some(s) = store.series.borrow_mut().get_mut(&s_id) {
+        s.start = start;
+        s.duration = dur;
     }
 }
+
+
