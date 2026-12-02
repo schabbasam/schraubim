@@ -156,7 +156,8 @@ pub fn materialize_week(store: &Store, week: i32) {
     // snapshot of the series ids so we can borrow store.series mutably inside the loop
     // we get the Ref, iterate over &keys, copy them and collect into a Vec with keys (= ids)
     let ids: Vec<i32> = store.series.borrow().keys().copied().collect();
-
+    
+    // for each series id
     for s_id in ids {
         
         // skip iteration if s_id isn't saved in series
@@ -194,4 +195,27 @@ pub fn materialize_week(store: &Store, week: i32) {
             store.scheduled.push(form);
         }
     }
+    
+    // since the row count changed, recompute limits
+    update_all_limits(&store.scheduled);
+}
+
+// ---- propagation ----
+
+// check used before resizing or moving an occurence:
+// would the new (start, dur) collide with something else in the same series?
+// source_id is excluded because that's the one being moved
+pub fn can_apply_time(store: &Store, s_id: i32, source_id: i32, start: i32, dur: i32)
+-> Result<(), String> {
+
+    // for each task in the series except source_id
+    for m in store.scheduled.iter().filter(|t| t.series == s_id && t.id != source_id) {
+        // check if there is space
+        if !range_is_free(&store.scheduled, s_id, m.column, m.week, start, dur) {
+            // a nice error message
+            let day = DAY_NAMES.get(m.column as usize).copied().unwrap_or("?");
+            return Err(format!("repeat conflicts with other task on {day}"));
+        }
+    }
+    Ok(())
 }
