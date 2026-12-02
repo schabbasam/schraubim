@@ -116,3 +116,22 @@ pub fn start_series(store: &Store, form: &mut TaskForm) {
         skipped: HashSet::new(),
     });
 }
+
+// delete the series with every task that belongs to it
+// except those with keep_id (currently being modified)
+pub fn dissolve(store: &Store, sid: i32, keep_id: i32) {
+
+    let rows: Vec<usize> = store.scheduled.iter().enumerate()
+        .filter(|(_, t)| t.series == sid && t.id != keep_id)
+        .map(|(i, _)| i)
+        .collect();
+    
+    // remove every task in rows, but in reverse
+    // so that the indices don't change while deletion
+    for i in rows.into_iter().rev() {
+        store.scheduled.remove(i);
+    }
+    
+    // delete the series itself
+    store.series.borrow_mut().remove(&sid);
+}
