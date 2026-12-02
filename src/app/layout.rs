@@ -118,3 +118,18 @@ pub fn update_all_limits(sched: &VecModel<TaskForm>) {
 pub fn task_height_px(duration: i32, hour_h: f32) -> f32 {
     ((duration as f32 / 60.0) * hour_h).round().max(1.0)
 }
+
+// true if [start, start+dur) on the day collides with nothing
+// ignore_series is ignored, 0 means ignore nothing
+pub fn range_is_free(
+    sched: &VecModel<TaskForm>, ignore_series: i32, col: i32, week: i32, start: i32, dur: i32
+) -> bool {
+    if start < 0 || start + dur > DAY_MINUTES { return false; }
+    sched.iter()
+        .filter(|t| t.column == col && t.week == week // ignore tasks from other days or weeks
+            && !(ignore_series != 0 && t.series == ignore_series)) // and ignore ignore_series
+        // .all() returns true if every single element passes the condition
+        .all(|t| start + dur <= t.start_minute || start >= t.start_minute + t.duration)
+}
+
+
