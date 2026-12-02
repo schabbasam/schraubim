@@ -11,12 +11,16 @@ export struct TaskForm {
     
     description:    string,
     duration:       int,
-    recurrence:     string,
     category:       int, // the category id
     category-name:  string,
     color:          string,
     color-brush:    color,
     completed:      bool,
+
+    series:             int, // 0 = not part of a series
+    repeat:             bool,
+    repeat-days:        int, // weekday bitmask
+    repeat-interval:    int,
 }
 
 // this struct is only for sending the user input to Rust
@@ -24,10 +28,13 @@ export struct TaskDraft {
     title:          string,
     description:    string,
     duration:       int,
-    recurrence:     string,
     category:       int,
     color:          string,
     completed:      bool,
+    
+    repeat:             bool,
+    repeat-days:        int,
+    repeat-interval:    int,
 }
 
 export struct CategoryItem {

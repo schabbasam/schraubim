@@ -3,6 +3,8 @@
 use std::collections::{ HashMap, HashSet };
 use slint::Model;
 use crate::core::time::{ Recurrence, Weekday };
+use crate::TaskForm;
+use crate::app::store::Store;
 
 // ---- constants ----
 pub const WEEK_DAYS: i32 = 7;
@@ -76,5 +78,41 @@ fn mask_to_weekdays(mask: i32) -> Vec<Weekday> {
         .collect()
 }
 
-// validate
+// validate the ui repeat setting and turn them into the core Recurrence object
+pub fn to_core(repeat: bool, mask: i32, interval: i32) -> Result<Option<Recurrence>, String> {
+    // no repeat -> no recurrence
+    if !repeat { return Ok(None); }
+    
+    // validate interval
+    // ..= creates range literal but includes the upper limit too
+    if !(MIN_INTERVAL..=MAX_INTERVAL).contains(&interval) {
+        return Err("interval out of range".to_string());
+    }
+    let days = mask_to_weekdays(mask);
+    if days.is_empty() { return Ok(None); }
+    
+    // build a normal weekly Recurrence (contructor already validates)
+    Recurrence::weekly(interval as u32, days).map(Some)
+}
 
+// ---- lifecycle of series ----
+
+// create a new series from a task form
+pub fn start_series(store: &Store, form: &mut TaskForm) {
+    form.series = form.id;
+
+    store.series.borrow_mut().insert(form.series, Series {
+        anchor_week: form.week,
+
+        // build the day mask from chosen repeat_days and anchor column
+        // the | part guarantees that the anchor day is included
+        // & part stripts junk bits
+        mask: (form.repeat_days & ALL_DAYS_MASK) | day_bit(form.column),
+        interval: normalize_interval(form.repeat_interval),
+        start: form.start_minute,
+        duration: form.duration,
+
+        // on creation, no slots have been skipped yet
+        skipped: HashSet::new(),
+    });
+}

@@ -3,6 +3,7 @@ use std::cell::{ Cell, RefCell };
 use std::rc::Rc;
 use slint::{ Model, VecModel };
 use crate::app::layout::task_height_px;
+use crate::app::recurrence::SeriesMap;
 use crate::core::task::Category;
 use crate::{ CategoryItem, TaskForm };
 
@@ -17,6 +18,7 @@ pub struct Store {
     
     pub categories: Rc<RefCell<Vec<Category>>>,
     pub category_items: Rc<VecModel<CategoryItem>>,
+    pub series: Rc<RefCell<SeriesMap>>,
     pub editing: Rc<Cell<i32>>, // id of the task being edited, 0 = none
 }
 impl Store {
@@ -30,6 +32,7 @@ impl Store {
 
             categories: Default::default(),
             category_items: Default::default(),
+            series: Default::default(),
             editing: Default::default(),
         }
     }
