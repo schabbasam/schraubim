@@ -5,7 +5,7 @@ use chrono::{ Datelike, Duration, Local };
 use slint::{ ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel };
 use crate::MainWindow;
 
-const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+pub const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 fn update_clock(app: &MainWindow) {
     let now = Local::now();
@@ -35,12 +35,14 @@ pub fn update_week(app: &MainWindow) {
     app.set_week_text(format!("Week {}", monday.iso_week().week()).into());
 }
 
-pub fn wire_week_nav(app: &MainWindow) {
+pub fn wire_week_nav(app: &MainWindow, store: Store) {
     let weak = app.as_weak();
+    let s = store.clone();
     app.on_prev_week(move || {
         if let Some(a) = weak.upgrade() {
             a.set_week_offset(a.get_week_offset() - 1);
             update_week(&a);
+            recurrence::meterialize_week(&s, a.get_week_offset());
         }
     });
     
@@ -50,15 +52,16 @@ pub fn wire_week_nav(app: &MainWindow) {
         if let Some(a) = weak.upgrade() {
             a.set_week_offset(a.get_week_offset() + 1);
             update_week(&a);
+            recurrence::materialize_week(&store, a.get_week_offset());
         }
     });
 }
 
 // the returned timer must be kept alive for this to work
-pub fn start(app: &MainWindow) -> Timer {
+pub fn start(app: &MainWindow, store: Store) -> Timer {
     update_clock(app);
     update_week(app);
-    wire_week_nav(app);
+    wire_week_nav(app, store);
 
     let weak = app.as_weak();
     let mut last_day = Local::now().date_naive();
