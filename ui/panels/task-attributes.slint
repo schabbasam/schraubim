@@ -304,11 +304,14 @@ export component TaskAttributes inherits Rectangle {
                                 title:          root.title-input,
                                 description:    root.description-input,
                                 duration:       root.duration-input,
-                                recurrence:     root.recurrence-input,
                                 category:       root.category-index >= 0 
                                     ? root.categories[root.category-index].id : 0,
                                 color:          root.color-input,
                                 completed:      root.completed-input,
+
+                                repeat:             root.repeat-input,
+                                repeat-days:        root.repeat-days-input,
+                                repeat-interval:    root.repeat-interval-input,
                             });
                         }
                     }
