@@ -297,23 +297,52 @@ fn move_to_calendar(app: &MainWindow, store: &Store, id: i32, col: i32, start: i
         return;
     };
 
+    // a series member moves its siblings too, so they all have to fit
+    // if they don't, abort and display error status message
+    if form.series != 0 {
+        if let Err(e) = recurrence::can_apply_time(store, form.series, id, free, dur) {
+            set_status(app, e, true);
+            return;
+        }
+    }
+    
+    // save old values
+    let was_scheduled = Rc::ptr_eq(src, &store.scheduled);
+    let (old_week, old_col) = (form.week, form.column);
+
     form.column         = col;
     form.start_minute   = free;
     form.duration       = dur;
     form.week           = week;
+
+    // create the series on first placement
+    if !was_scheduled && form.repeat && form.series == 0 {
+        recurrence::start_series(store, &mut form);
+    }
+    let series = form.series;
     
-    // if task already exists in scheduled
-    if Rc::ptr_eq(src, &store.scheduled) {
+    // it is fine that the form gets moved to scheduled
+    if was_scheduled {
         // replace its form data
         store.scheduled.set_row_data(index, form);
     } else {
-        // remove from source (TaskPanel)
-        // and move it to scheduled
+        // remove it from source (TaskPanel)
+        // and move it to WeekView
         src.remove(index);
         store.scheduled.push(form);
     }
+    
+    // if a series task position got readjusted
+    if series != 0 {
+        if was_scheduled {
+            recurrence::note_moved(store, series, (old_week, old_col), (week, col));
+        }
+        recurrence::apply_time(store, series, id, free, dur);
+    }
 
     update_all_limits(&store.scheduled);
+    // spawn the series if not already done
+    recurrence::materialize_week(store, week);
     set_status(app, "", false);
 }
 
