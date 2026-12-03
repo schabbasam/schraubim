@@ -350,31 +350,41 @@ fn move_to_calendar(app: &MainWindow, store: &Store, id: i32, col: i32, start: i
 // ---- resize ----   
 
 fn wire_task_resized(app: &MainWindow, store: Store) {
+    let weak = app.as_weak();
     app.on_task_resized(move |id, start, dur| {
-        resize(&store, id, start, dur)
+        let Some(app) = weak.upgrade() else { return };
+        if let Err(e) = resize(&store, id, start, dur) {
+            set_status(&app, e, true);
+        }
     });
 }
 
-fn resize(store: &Store, id: i32, start: i32, dur: i32) {
+fn resize(store: &Store, id: i32, start: i32, dur: i32) -> Result<(), String> {
     // search scheduled for the task with id and save its index
     let Some(index) = store.scheduled.iter()
-        .position(|t| t.id == id) else { return };
+        .position(|t| t.id == id) else { return Ok(()) };
 
     // mutable copy of the found task
-    let mut form = store.scheduled.row_data(index).unwrap();
+    let Some(mut form) = store.scheduled.row_data(index) else { return Ok(()) };
     
     // recalculate the max-end and min-start values
     let start = start.max(form.min_start);
     let end = (start + dur).min(form.max_end);
     
     // abort if the gap is less than STEP (shouldn't be possible)
-    if end - start < STEP { return }
+    if end - start < STEP { return Ok(()); }
 
     form.start_minute = start;
     form.duration = end - start;
-
+    let series = form.series;
     store.scheduled.set_row_data(index, form);
+
+    if series != 0 {
+        recurrence::apply_time(store, series, id, start, new_dur);
+    }
+
     update_all_limits(&store.scheduled);
+    Ok(())
 }
 
 
