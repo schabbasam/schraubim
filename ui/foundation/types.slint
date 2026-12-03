@@ -77,4 +77,8 @@ export global Api {
 
     // text, prefix, max length excluding prefix (0 = unlimited)
     pure callback fit-text(string, string, int) -> string;
+
+    // for weekdays
+    pure callback weekday-toggled(int, int) -> int; // mask, day -> new mask
+    pure callback weekday-activate(int, int) -> bool; // mask, day
 }
