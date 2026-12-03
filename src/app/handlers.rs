@@ -10,6 +10,7 @@ use crate::app::form::build_task;
 use crate::app::layout::*;
 use crate::app::store::Store;
 use crate::app::visuals::calculate_drag_colors;
+use crate::app::recurrence;
 
 use crate::core::task::{ Task, Category };
 use crate::core::color::Color;
@@ -146,12 +147,16 @@ fn on_task_created(app: &MainWindow, store: &Store, draft: TaskDraft, task: &Tas
         max_end:        DAY_MINUTES,
         description:    draft.description,
         duration:       normalize_duration(draft.duration),
-        recurrence:     draft.recurrence,
         category:       draft.category,
         category_name:  category_name(store, draft.category),
         color:          draft.color,
         color_brush:    brush,
         completed:      draft.completed,
+
+        series:             0,
+        repeat:             draft.repeat,
+        repeat_days:        draft.repeat_days,
+        repeat_interval:    recurrence::normalize_interval(draft.repeat_interval),
     };
 
     store
@@ -172,6 +177,7 @@ fn wire_api(app: &MainWindow, store: Store, m: UiMetrics) {
     wire_drag_color_calculation(&api);
     wire_color_helpers(&api);
     wire_fit_text(&api);
+    wire_weekday_helpers(&api);
 }
 
 fn wire_converters(api: &Api) {
@@ -264,6 +270,10 @@ fn wire_fit_text(api: &Api) {
     });
 }
 
+fn wire_weekday_helpers(api: &Api) {
+    api.on_weekday_toggled(|mask, day| recurrence::toggle_day(mask, day));
+    api.on_weekday_active(|mask, day| recurrence::day_set(mask, day));
+}
 
 // ---- drag to calendar ----
 
