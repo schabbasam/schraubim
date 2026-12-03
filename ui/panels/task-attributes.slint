@@ -1,10 +1,11 @@
 import { Theme } from "../foundation/theme.slint";
-import { TaskDraft, CategoryItem } from "../foundation/types.slint";
+import { TaskDraft, CategoryItem, Api } from "../foundation/types.slint";
 
 import { CheckBox } from "../widgets/checkbox.slint";
 import { Button } from "../widgets/button.slint";
 import { SpinBox } from "../widgets/spin-box.slint";
 import { LineEdit } from "../widgets/line-edit.slint";
+import { DayToggle } from "../widgets/day-toggle.slint";
 import { ColorPicker } from "../pickers/color-picker.slint";
 import { CategorySelect } from "../pickers/category-select.slint";
 
@@ -16,10 +17,17 @@ export component TaskAttributes inherits Rectangle {
     in-out property <string> title-input: "";
     in-out property <string> description-input: "";
     in-out property <int> duration-input: 0;
-    in-out property <string> recurrence-input: "";
     in-out property <int> category-index: -1;
     in-out property <string> color-input: "";
     in-out property <bool> completed-input: false;
+
+    // recurrence properties
+    in-out property <bool> repeat-input: false;
+    in-out property <int> repeat-days-input: 0;
+    in-out property <int> repeat-interval-input: 1;
+    in property <int> min-interval: 1;
+    in property <int> max-interval: 1;
+    in property <[string]> weekday-initials: ["M", "T", "W", "T", "F", "S", "S"];
 
     // ---- max length ----
     in property <int> max-title: 0;
@@ -50,10 +58,13 @@ export component TaskAttributes inherits Rectangle {
     changed title-input         => { root.input-changed(); }
     changed description-input   => { root.input-changed(); }
     changed duration-input      => { root.input-changed(); }
-    changed recurrence-input    => { root.input-changed(); }
     changed category-index      => { root.input-changed(); }
     changed color-input         => { root.input-changed(); }
     changed completed-input     => { root.input-changed(); }
+
+    changed repeat-input            => { root.input-changed(); }
+    changed repeat-days-input       => { root.input-changed(); }
+    changed repeat-interval-input   => { root.input-changed(); }
     
     // main layout that contains everything
     VerticalLayout {
@@ -164,6 +175,79 @@ export component TaskAttributes inherits Rectangle {
                 }
 
                 // 7. recurrence
+                
+                // rectangle to for a shared TouchArea
+                Rectangle {
+                    height: Theme.control-height;
+                    
+                    // checkbox and text
+                    HorizontalLayout {
+                        height: self.preferred-height;
+                        spacing: Theme.spacing-medium;
+                        alignment: center;
+
+                        rep-check := CheckBox {
+                            checked <=> root.repeat-input;
+                            use-touch-area: false;
+                            has-hover: rep-ta.has-hover;
+                        }
+                        Text {
+                            text: "repeat";
+                            color: Theme.foreground;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                    rep-ta := TouchArea { clicked => { rep-check.toggle(); } }
+                }
+                
+                // only show the rest of the UI if checkbox is checked
+                if root.repeat-input : VerticalLayout {
+                    spacing: Theme.spacing-medium;
+                    
+                    // the weekday toggle buttons
+                    HorizontalLayout {
+                        spacing: Theme.spacing-small;
+                        for i in 7 : DayToggle {
+                            text: root.weekday-initials[i];
+                            checked: Api.weekday-active(root.repeat-days-input, i);
+                            toggled => {
+                                root.repeat-days-input = Api.weekday-toggled(root.repeat-days-input, i);
+                            }
+                        }
+                    }
+                    
+                    // a little hint
+                    if root.repeat-days-input == 0 : Text {
+                        text: "no days selected";
+                        color: Theme.foreground-muted;
+                        font-size: Theme.font-size-small;
+                        wrap: word-wrap;
+                    }
+                    
+                    // every ... weeks (with spinbox)
+                    HorizontalLayout {
+                        height: Theme.control-height;
+                        
+                        Text {
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                            text: "every";
+                            color: Theme.foreground;
+                        }
+                        SpinBox {
+                            minimum: root.min-interval;
+                            maximum: root.max-interval;
+                            value <=> root.repeat-interval-input;
+                        }
+                        Text {
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                            text: "weeks";
+                            color: Theme.foreground;
+                        }
+                    }
+                }
                 
                 // 8. completed
                 Rectangle {
