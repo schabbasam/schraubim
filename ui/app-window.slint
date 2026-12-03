@@ -74,6 +74,15 @@ export component MainWindow inherits Window {
     out property <length> task-block-width: Theme.task-block-width;
     out property <length> panel-gap: Theme.spacing-medium;
 
+    // recurrence properties
+    in-out property <bool> repeat-input: false;
+    in-out property <int> repeat-days-input: 0;
+    in-out property <int> repeat-interval-input: 1;
+    
+    // these will be set by the rust stuff
+    in-out property <int> min-interval;
+    in-out property <int> max-interval;
+
     // had to do color on this one to make my rust code work
     // since im not using a gradient in the near future, it doesn't matter for now
     out property <color> default-task-color: Theme.surface-raised;
@@ -160,6 +169,12 @@ export component MainWindow inherits Window {
                         color-input <=> root.color-input;
                         category-index <=> root.category-index;
                         completed-input <=> root.completed-input;
+
+                        min-interval: root.min-interval;
+                        max-interval: root.max-interval;
+                        repeat-input <=> root.repeat-input;
+                        repeat-days-input <=> root.repeat-days-input;
+                        repeat-interval-input <=> root.repeat-interval-input;
 
                     }
                 }
