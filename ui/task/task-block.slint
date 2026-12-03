@@ -206,6 +206,16 @@ export component TaskBlock inherits Rectangle {
         }
 
     }
+    
+    // repeat icon if repeating
+    if form.repeat && root.exact-height > Theme.time-min-height : Image {
+        source: @image-url("../assets/icons/repeat.svg");
+        colorize: root.text-color.with-alpha(0.7);
+        width: Theme.time-icon-size;
+        height: Theme.time-icon-size;
+        x: root.height - self.width - Theme.spacing-small;
+        y: Theme.spacing-small;
+    }
 
     da := DragArea {
 
