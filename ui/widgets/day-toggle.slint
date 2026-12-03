@@ -2,5 +2,33 @@
 import { Theme } from "../foundation/theme.slint";
 
 export component DayToggle inherits Rectangle {
+    in property <string> text;
+    in property <bool> checked;
+    callback toggled();
 
+    height: Theme.control-height;
+    horizontal-stretch: 1;
+    background: root.checked ? Theme.accent
+              : ta.pressed ? Theme.control-pressed
+              : ta.has-hover ? Theme.control-hover
+              : Theme.control-bg;
+
+    border-radius: Theme.radius-small;
+    border-width: Theme.border-width;
+    border-color: (root.checked || ta.has-hover) ? Theme.border-focus : Theme.border;
+
+    animate background { duration: Theme.anim-fast; }
+
+    // focus ring here later after finishing the more important stuff
+
+    Text {
+        text: root.text;
+        color: root.checked ? Theme.on-accent : Theme.foreground;
+        font-size: Theme.font-size-small;
+        font-weight: Theme.font-weight-bold;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea { clicked => { root.toggled(); } }
 }
