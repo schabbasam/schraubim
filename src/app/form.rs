@@ -3,6 +3,7 @@ use crate::core::task::Task;
 use crate::core::time::Duration;
 use crate::core::color::Color;
 use crate::TaskDraft;
+use crate::app::recurrence::to_core;
 
 pub fn build_task(draft: &TaskDraft) -> Result<Task, String> {
     // this function is pretty self explanatory
@@ -52,8 +53,9 @@ pub fn build_task(draft: &TaskDraft) -> Result<Task, String> {
         }
     }
     
-    // cagetory comes later here
-
+    task.set_recurrence(to_core(
+            draft.repeat, draft.repeat_days, draft.repeat_interval,
+    )?);
     task.set_completed(draft.completed);
 
     Ok(task)
