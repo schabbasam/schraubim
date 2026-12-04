@@ -1,9 +1,12 @@
 
 import { Theme } from "../foundation/theme.slint";
+import { TimeFormat } from "../foundation/time-format.slint";
 import "../assets/fonts/RobotoMono.ttf";
 
 export component TimeAxis inherits Rectangle {
     in property <length> scroll-y;
+    in property <int> marker-start: Theme.no-minute;
+    in property <int> marker-end: Theme.no-minute;
     property <int> ticks: round(60 / Theme.tick-step); // marks per hour, follows resize step
 
     width: Theme.time-axis-width;

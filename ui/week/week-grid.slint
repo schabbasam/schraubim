@@ -19,6 +19,9 @@ export component WeekGrid inherits VerticalLayout {
     out property <length> content-height: fl.content-height;
     out property <length> view-height: fl.height;
 
+    out property <int> resize-start: Theme.no-minute;
+    out property <int> resize-end: Theme.no-minute;
+
     in property <[string]> day-labels;
     in property <int> today-column: -1;
     in property <int> week-offset;
@@ -137,9 +140,11 @@ export component WeekGrid inherits VerticalLayout {
                     x: task.column * Theme.column-width + 2 * Theme.border-width;
                     y: self.top-px;
 
-                    resize-pointer(active, py) => {
+                    resize-pointer(active, py, s, e) => {
                         root.resize-active = active;
                         root.resize-pointer-y = py;
+                        root.resize-start = s;
+                        root.resize-end = e;
                     }
                     resize-finished(id, start, dura) => {
                         root.task-resized(id, start, dura);

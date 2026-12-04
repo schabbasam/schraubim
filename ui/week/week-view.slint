@@ -36,6 +36,8 @@ export component WeekView inherits Rectangle {
         x: 2 * Theme.border-width;
         height: 100%;
         scroll-y: wg.content-y;
+        marker-start: wg.resize-start;
+        marker-end: wg.resize-end;
     }
 
     wg := WeekGrid {
