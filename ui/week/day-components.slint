@@ -42,6 +42,16 @@ export component DayColumn inherits Rectangle {
     changed dragging => { root.drag-changed(root.dragging); }
 
     Border { x: 0px; }
+    
+    // little lines in grid for more structure
+    for n in 24 * Theme.grid-lines-per-hour : Rectangle {
+        property <bool> hour: mod(n, Theme.grid-lines-per-hour) == 0;
+        // same rounding as in TimeAxis
+        y: round(n * Theme.grid-step * Theme.hour-height / 60 / 1px) * 1px;
+        width: 100%;
+        height: Theme.border-width;
+        background: self.hour ? Theme.border : Theme.grid-minor;
+    }
 
     da := DropArea {
         x: 0px;

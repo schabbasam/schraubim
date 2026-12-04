@@ -18,6 +18,7 @@
 - clean up and sort theme.slint, and try to reduce numbers (make properties point at each other if it makes sense)
 - very annoying that min-duration and max-duration aren't set in the same way (one is in Theme, other is a MainWindow property)
 - increase max zoom
+- change TaskBlock default border color to be distinct from the vertical column borders, and the horizontal lines as well
 
 ## very distant future features
 - also add a month view, like a standard calendar, and briefly show the names and color of the tasks in them (maybe scrollable)

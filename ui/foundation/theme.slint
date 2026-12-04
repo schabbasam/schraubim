@@ -114,6 +114,10 @@ export global Theme {
     out property <length> dot-size:             12px;
     out property <length> icon-slot:            20px;
     out property <length> popup-width:          260px;
+
+    out property <int> grid-step: 30;
+    out property <int> grid-lines-per-hour: round(60 / grid-step);
+    out property <brush> grid-minor: #3c3e5a55;
 }
 
 export component Border inherits Rectangle {
