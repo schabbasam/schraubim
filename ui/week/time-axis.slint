@@ -5,8 +5,11 @@ import "../assets/fonts/RobotoMono.ttf";
 
 export component TimeAxis inherits Rectangle {
     in property <length> scroll-y;
+    
     in property <int> marker-start: Theme.no-minute;
     in property <int> marker-end: Theme.no-minute;
+    
+    property <length> top-offset: Theme.control-height + 2 * Theme.border-width;
     property <int> ticks: round(60 / Theme.tick-step); // marks per hour, follows resize step
 
     width: Theme.time-axis-width;
@@ -43,5 +46,27 @@ export component TimeAxis inherits Rectangle {
         font-size: Theme.font-size-small;
         font-family: Theme.monospace-font;
         text: (h < 10 ? "0" : "") + h + ":00";
+    }
+    
+    // marker, at the end so it is above the normal markings
+    for m in [root.marker-start, root.marker-end] : Rectangle {
+        visible: m != Theme.no-minute;
+        x: 0px;
+        width: 100%;
+        height: Theme.marker-height;
+        y: round(m * Theme.hour-height / 60 / 1px) * 1px
+            + root.scroll-y + root.top-offset - self.height / 2;
+        background: Theme.accent;
+
+        Text {
+            text: TimeFormat.hhmm(m);
+            color: Theme.on-accent;
+            font-family: Theme.monospace-font;
+            // font weight doesnt work
+            font-size: Theme.font-size-small;
+            
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
     }
 }
