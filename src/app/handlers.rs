@@ -471,6 +471,10 @@ fn wire_edit_task(app: &MainWindow, store: Store) {
         app.set_category_index(category_index(&store, form.category));
         app.set_completed_input(form.completed);
 
+        app.set_repeat_input(form.repeat);
+        app.set_repeat_days_input(form.repeat_days);
+        app.set_repeat_interval_input(form.repeat_interval);
+
         app.set_attributes_collapsed(false);
         app.set_edit_mode(true);
         set_status(&app, "", true);
@@ -497,6 +501,10 @@ fn finish_edit(app: &MainWindow, store: &Store) {
     app.set_color_input("".into());
     app.set_category_index(-1);
     app.set_completed_input(false);
+
+    app.set_repeat_input(false);
+    app.set_repeat_days_input(recurrence::NO_DAYS);
+    app.set_repeat_interval_input(recurrence::MIN_INTERVAL);
 }
 
 fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: SlintColor) {
