@@ -4,12 +4,12 @@
 ## problems (not all of these are more important than future features right now)
 - animations are a little ungood (look at the comment in task-panel.slint); low priority
 - all the texts in TaskBlock are way too close to the borders when elided, so that the first letter is cut off, if it doesnt fit anyways, it should have a little padding on the left and right
+- on the custom monospace font, the font-weight setting doesnt work (nothing changes)
+    - a fix could be using the static variants that come with it when you download the font
+- sometimes the TaskBlock width doesn't fill the DayColumn width and it looks ugly (probably rounding error)
 
 ## future features
-- the markings of TimeAxis should roughly also drawn in the week columns (not every tick, for example every half hour is enough)
-- there should be a min task duration, something like 5 min is appropriate
-- when resizing, show little indicators in the time axis with the positions of start and end
-- i have a really cool idea for a color picker
+- i have a really cool idea for a color picker (low priority)
     - a ring with a color spectrum and a little line/slice as an indicator
     - a triangle inside the ring with one corner color (with indicator in that position of the ring), one corner black, and one cornder white
     - the triangle can be rotated to pick a color from the ring
@@ -19,12 +19,12 @@
 - very annoying that min-duration and max-duration aren't set in the same way (one is in Theme, other is a MainWindow property)
 - increase max zoom
 - change TaskBlock default border color to be distinct from the vertical column borders, and the horizontal lines as well
+- timeaxis marker marker should adjust to the color of the task + it should also show when it is being edited
 
-## very distant future features
 - also add a month view, like a standard calendar, and briefly show the names and color of the tasks in them (maybe scrollable)
 - duplicate tasks or copy them somehow
 - drop down menu in top bar or something to select how many days should be shown at once
-- there should be two types of scheduled tasks:
+- there should be two types of scheduled tasks: (should be the next thing to do after bug fixing)
     - normal tasks with fixed times
     - tasks that are planned for a specific day but without concrete timeing
         - these may still have a duration
