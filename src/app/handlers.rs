@@ -373,6 +373,7 @@ fn resize(store: &Store, id: i32, start: i32, dur: i32) -> Result<(), String> {
     
     // abort if the gap is less than STEP (shouldn't be possible)
     if end - start < STEP { return Ok(()); }
+    let new_dur = end - start;
 
     form.start_minute = start;
     form.duration = end - start;

@@ -4,6 +4,8 @@
 use chrono::{ Datelike, Duration, Local };
 use slint::{ ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel };
 use crate::MainWindow;
+use crate::app::store::Store;
+use crate::app::recurrence;
 
 pub const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -42,7 +44,7 @@ pub fn wire_week_nav(app: &MainWindow, store: Store) {
         if let Some(a) = weak.upgrade() {
             a.set_week_offset(a.get_week_offset() - 1);
             update_week(&a);
-            recurrence::meterialize_week(&s, a.get_week_offset());
+            recurrence::materialize_week(&s, a.get_week_offset());
         }
     });
     
