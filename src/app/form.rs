@@ -1,6 +1,6 @@
 
 use crate::core::task::Task;
-use crate::core::time::Duration;
+use crate::core::time::{ Duration, MIN_DURATION, MAX_DURATION };
 use crate::core::color::Color;
 use crate::TaskDraft;
 use crate::app::recurrence::to_core;
@@ -32,10 +32,13 @@ pub fn build_task(draft: &TaskDraft) -> Result<Task, String> {
     if draft.duration == 0 {
         task.set_duration(None);
     } else {
-        let dura = Duration::new(draft.duration as u16).map_err(|e| {
-            eprintln!("error when creating Duration: {e}");
-            "duration can't be longer than a day".to_string()
-        })?;
+
+        let dura = u16::try_from(draft.duration)
+            .map_err(|_| "invalid duration".to_string())
+            .and_then(|d| Duration::new(d).map_err(|e| {
+                eprintln!("error when creating Duration: {e}");
+                format!("duration must be {MIN_DURATION}-{MAX_DURATION} minutes")
+            }))?;
 
         task.set_duration(Some(dura));
     }

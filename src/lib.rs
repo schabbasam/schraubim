@@ -10,7 +10,7 @@ use crate::app::store::Store;
 use crate::app::layout::DEFAULT_DURATION;
 use crate::app::recurrence::{ MIN_INTERVAL, MAX_INTERVAL };
 use crate::core::task::{ MAX_TITLE, MAX_DESCRIPTION };
-use crate::core::time::{ MAX_DURATION };
+use crate::core::time::{ MIN_DURATION, MAX_DURATION };
 
 pub fn run() -> Result<(), slint::PlatformError> {
     let app = MainWindow::new()?;
@@ -18,10 +18,12 @@ pub fn run() -> Result<(), slint::PlatformError> {
     // ---- set maximum values ----
     app.set_max_title(MAX_TITLE as i32);
     app.set_max_description(MAX_DESCRIPTION as i32);
-    app.set_max_duration(MAX_DURATION as i32);
     app.set_min_interval(MIN_INTERVAL);
     app.set_max_interval(MAX_INTERVAL);
     
+    app.set_max_duration(MAX_DURATION as i32);
+    app.global::<Theme>().set_min_duration(MIN_DURATION as i32);
+
     app.set_repeat_interval_input(MIN_INTERVAL);
     app.set_duration_input(DEFAULT_DURATION);
     app.set_edit_mode(false);

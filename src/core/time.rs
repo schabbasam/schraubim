@@ -277,10 +277,12 @@ pub struct Duration {
 }
 // 1440 minutes = 1 day
 pub const MAX_DURATION: u16 = 1440;
+pub const MIN_DURATION: u16 = 5;
+
 impl Duration {
     // setters, validate and to_hours functions are unneeded
     pub fn new(minutes: u16) -> Result<Self, String> {
-        if minutes == 0 || minutes > MAX_DURATION {
+        if !(MIN_DURATION..=MAX_DURATION).contains(&minutes) {
             return Err("invalid minutes".to_string());
         }
 
@@ -382,5 +384,8 @@ mod tests {
 
         assert_eq!(valid_duration.minutes(), 30);
         assert!(Duration::new(0).is_err());
+
+        assert!(Duration::new(MIN_DURATION - 1).is_err());
+        assert!(Duration::new(MIN_DURATION).is_ok());
     }
 }

@@ -155,6 +155,7 @@ export component TaskAttributes inherits Rectangle {
 
                     SpinBox {
                         step-size: Theme.resize-step;
+                        minimum: Theme.min-duration;
                         maximum: root.max-duration;
                         value <=> root.duration-input;
                     }

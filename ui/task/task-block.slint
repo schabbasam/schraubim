@@ -45,7 +45,7 @@ export component TaskBlock inherits Rectangle {
             ? clamp( // clamp takes value, min, max and gives min/max if value is out of range
                 root.start0 + root.delta-minutes, 
                 root.form.min-start, 
-                root.end0 - Theme.resize-step
+                root.end0 - Theme.min-duration
             )
             : root.start0;
 
@@ -55,7 +55,7 @@ export component TaskBlock inherits Rectangle {
             ? root.end0 - root.live-start
             : clamp(
                 root.end0 + root.delta-minutes,
-                root.start0 + Theme.resize-step,
+                root.start0 + Theme.min-duration,
                 root.form.max-end
             ) - root.start0;
 
