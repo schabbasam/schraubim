@@ -509,34 +509,71 @@ fn finish_edit(app: &MainWindow, store: &Store) {
 
 fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: SlintColor) {
     let id = store.editing.get();
-    let Some((model, index, mut form)) = store.find_task(id) else {
-        // if the task id is not found, just quit everything cleanly
+    let Some((model, _, mut form)) = store.find_task(id) else {
         finish_edit(app, store);
         return;
     };
-
+    let scheduled = Rc::ptr_eq(model, &store.scheduled);
     let dur = normalize_duration(draft.duration);
-    // if a task in week view doesn't have space beneath it
-    if Rc::ptr_eq(model, &store.scheduled)
-            && form.start_minute + dur > form.max_end {
-        set_status(app, "not enough free space below", true);
-        return;
-    }
 
-    // apply draft changes to TaskForm
+    if scheduled {
+        if form.start_minute + dur > form.max_end {
+            set_status(app, "not enough free space below", true);
+            return;
+        }
+        // if there is a series set 
+        if form.series != 0 {
+            // check for collisions
+            if let Err(e) = recurrence::can_apply_time(
+                store, form.series, form.id, form.start_minute, dur,
+            ) {
+                // and print the error status if there is a problem
+                set_status(app, e, true);
+                return;
+            }
+        }
+    }
+    
+    // check if anything in the recurrence changed
+    let interval = recurrence::normalize_interval(draft.repeat_interval);
+    let pattern_changed = form.repeat != draft.repeat
+        || (draft.repeat
+            && (form.repeat_days != draft.repeat_days
+                || form.repeat_interval != interval)
+    );
+
     form.title          = draft.title.clone();
     form.description    = draft.description.clone();
     form.duration       = dur;
-    form.recurrence     = draft.recurrence.clone();
-    form.category       = draft.category; // no clone since its just the id
+    form.category       = draft.category;
     form.category_name  = category_name(store, draft.category);
     form.color          = draft.color.clone();
     form.color_brush    = resolved_color(&draft.color, default);
     form.completed      = draft.completed;
+    
+    form.repeat             = draft.repeat;
+    form.repeat_days        = draft.repeat_days;
+    form.repeat_interval    = interval;
 
-    // update data and finish
-    model.set_row_data(index, form);
+    if scheduled {
+        if form.series != 0 {
+            if pattern_changed {
+                recurrence::restart_series(store, &mut form);
+            } else {
+                recurrence::sync_shared_fields(store, &form);
+                recurrence::apply_time(store, form.series, form.id, form.start_minute, dur);
+            }
+        } else if form.repeat {
+            recurrence::start_series(store, &mut form);
+        }
+    }
+    
+    // other rows may have been removed, so find the edited row again
+    if let Some(i) = model.iter().position(|t| t.id == id) {
+        model.set_row_data(i, form);
+    }
     update_all_limits(&store.scheduled);
+    recurrence::materialize_week(store, app.get_week_offset());
     finish_edit(app, store);
     set_status(app, "task saved", false);
 }
