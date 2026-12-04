@@ -397,11 +397,20 @@ fn wire_task_to_panel(app: &MainWindow, store: Store) {
 }
 
 fn move_to_panel(store: &Store, id: i32, col: i32, mut at: usize) {
-    let Some((src, index, form)) = store.find_task(id) else { return };
-    let target = store.panel_column(col);
+    let Some((_, _, form)) = store.find_task(id) else { return };
     
+    // leaving WeekGrid removes the whole series (siblings just vanish)
+    if form.series != 0 {
+        recurrence::dissolve(store, form.series, id);
+    }
+    
+    // some indices might have shifted
+    let Some((src, index, mut form)) = store.find_task(id) else { return };
+    form.series = 0;
+    let target = store.panel_column(col);
+
     if Rc::ptr_eq(src, target) && index < at {
-        at -= 1;
+        at -= 1; // subtract currenctly dragged block
     }
     src.remove(index);
     target.insert(at.min(target.row_count()), form);
