@@ -118,6 +118,9 @@ export global Theme {
     out property <int> grid-step: 30;
     out property <int> grid-lines-per-hour: round(60 / grid-step);
     out property <brush> grid-minor: #3c3e5a55;
+
+    out property <int> no-minute: -1;
+    out property <length> marker-height: 16px;
 }
 
 export component Border inherits Rectangle {

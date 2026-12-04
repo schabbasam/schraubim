@@ -21,7 +21,7 @@ export component TaskBlock inherits Rectangle {
     in property <bool> calendar-mode: false;
     in property <length> scroll-y: 0px;
 
-    callback resize-pointer(bool, length);
+    callback resize-pointer(bool, length, int, int); // active, pointer y, start, end
     callback resize-finished(int, int, int); // id, start-minute, duration
     callback edit-requested(int); // id
 
@@ -108,19 +108,19 @@ export component TaskBlock inherits Rectangle {
         root.end0 = root.form.start-minute + root.form.duration;
         root.press-content-y = pointer-y;
         root.pointer-frame-y = pointer-y + root.scroll-y;
-        root.resize-pointer(true, root.pointer-frame-y);
+        root.report-resize();
     }
 
     function track-resize(pointer-y: length) {
         if root.resizing {
             root.pointer-frame-y = pointer-y + root.scroll-y;
-            root.resize-pointer(true, root.pointer-frame-y);
+            root.report-resize();
         }
     }
 
     function end-resize() {
         root.resizing = false;
-        root.resize-pointer(false, 0px);
+        root.report-resize();
     }
 
     function finish-resize() {
@@ -128,6 +128,15 @@ export component TaskBlock inherits Rectangle {
             root.resize-finished(root.task-id, root.live-start, root.live-duration);
         }
         root.end-resize();
+    }
+
+    function report-resize() {
+        root.resize-pointer(
+            root.resizing,
+            root.resizing ? root.pointer-frame-y : 0px,
+            root.resizing ? root.live-start : Theme.no-minute,
+            root.resizing ? root.live-start + root.live-duration : Theme.no-minute
+        );
     }
 
     // measures the one-row text, never shown
