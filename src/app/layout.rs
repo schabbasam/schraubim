@@ -40,7 +40,12 @@ pub fn find_free_start(
     ) -> Option<i32> {
     let mut busy: Vec<(i32, i32)> = sched
         .iter() // collect all tasks
-        .filter(|t| t.id != id && t.column == col && t.week == week) // except this one (the moving task)
+        .filter(|t| 
+            !t.untimed 
+            && t.id != id 
+            && t.column == col 
+            && t.week == week
+        ) // except this one (the moving task)
         // turn every task into a (start, end)
         .map(|t| (t.start_minute, t.start_minute + t.duration))
         .collect(); // materialize the list
@@ -78,7 +83,7 @@ pub fn update_all_limits(sched: &VecModel<TaskForm>) {
         let items: Vec<(usize, TaskForm)> = sched
             .iter().enumerate()
             // filter out tasks of other days
-            .filter(|(_, t)| t.column == col && t.week == week)
+            .filter(|(_, t)| !t.untimed && t.column == col && t.week == week)
             .collect();
 
         for (row, t) in &items {
@@ -127,7 +132,8 @@ pub fn range_is_free(
 ) -> bool {
     if start < 0 || start + dur > DAY_MINUTES { return false; }
     sched.iter()
-        .filter(|t| t.column == col && t.week == week // ignore tasks from other days or weeks
+        // ignore tasks from other days or weeks or untimed ones
+        .filter(|t| !t.untimed && t.column == col && t.week == week
             && !(ignore_series != 0 && t.series == ignore_series)) // and ignore ignore_series
         // .all() returns true if every single element passes the condition
         .all(|t| start + dur <= t.start_minute || start >= t.start_minute + t.duration)
