@@ -1,13 +1,21 @@
 
 // handles everything about time and stuff
 
-use chrono::{ Datelike, Duration, Local };
+use chrono::{ Datelike, Duration, Local, Timelike };
 use slint::{ ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel };
 use crate::MainWindow;
 use crate::app::store::Store;
 use crate::app::recurrence;
 
 pub const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const FIRST_MONDAY_FROM_CE: i32 = 1; // 01.01.0001 was a monday
+const SECONDS_PER_MINUTE: u32 = 60;
+
+pub fn current_week_index() -> i64 {
+    let today = Local::now().date_naive();
+    let monday = today - Duration::days(today.weekday().num_days_from_monday() as i64);
+    ((monday.num_days_from_ce() - FIRST_MONDAY_FROM_CE) / recurrence::WEEK_DAYS) as i64
+}
 
 fn update_clock(app: &MainWindow) {
     let now = Local::now();

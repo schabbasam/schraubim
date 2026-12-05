@@ -19,7 +19,7 @@ pub const NO_DAYS: i32 = 0;
 // it basically saves multiple boolean values as bits
 // the operator << moves the 1 to the left by WEEK_DAYS
 // it means it is stored as an int: 0111111 (seven 1s)
-const ALL_DAYS_MASK: i32 = (1 << WEEK_DAYS) - 1;
+pub const ALL_DAYS_MASK: i32 = (1 << WEEK_DAYS) - 1;
 
 pub type SeriesMap = HashMap<i32, Series>;
 

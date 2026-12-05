@@ -6,3 +6,5 @@ pub mod store;
 pub mod visuals;
 pub mod clock;
 pub mod recurrence;
+pub mod persist;
+
