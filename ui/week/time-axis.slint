@@ -10,7 +10,7 @@ export component TimeAxis inherits Rectangle {
     in property <int> marker-end: Theme.no-minute;
     
     in property <length> top-offset; // set to WeekGrid.grid-top
-    in-out property <bool> untimed-collapsed: false;
+    in-out property <bool> untimed-collapsed: true;
     property <int> ticks: round(60 / Theme.tick-step); // marks per hour, follows resize step
 
     width: Theme.time-axis-width;
@@ -92,19 +92,28 @@ export component TimeAxis inherits Rectangle {
             animate background { duration: Theme.anim-fast; }
 
             HorizontalLayout {
-                y: 0px;
-                height: Theme.untimed-collapsed-height;
+                y: (parent.height - self.height) / 2;
+                height: Theme.untimed-icon-size;
                 alignment: center;
                 spacing: Theme.spacing-small;
-
-                Text {
-                    text: root.untimed-collapsed ? "▼" : "▲";
-                    color: Theme.foreground-muted;
-                    font-size: 9px;
-                    vertical-alignment: center;
-                }
+                
                 Image {
-                    width: Theme.time-icon-size;
+                    width: Theme.untimed-icon-size;
+                    height: Theme.untimed-icon-size;
+                    source: @image-url("../assets/icons/chevron-down.svg");
+                    colorize: Theme.foreground-muted;
+
+                    // same rotation animation as in TaskAttributes
+                    transform-rotation: root.untimed-collapsed ? 0deg : 180deg;
+                    animate transform-rotation { 
+                        duration: Theme.anim-medium;
+                        easing: ease-in-out;
+                    }
+                }
+
+                Image {
+                    width: Theme.untimed-icon-size;
+                    height: Theme.untimed-icon-size;
                     source: @image-url("../assets/icons/clock-fading.svg");
                     colorize: Theme.foreground-muted;
                 }
