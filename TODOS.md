@@ -24,7 +24,7 @@
 - also add a month view, like a standard calendar, and briefly show the names and color of the tasks in them (maybe scrollable)
 - duplicate tasks or copy them somehow
 - drop down menu in top bar or something to select how many days should be shown at once
-- there should be two types of scheduled tasks: (should be the next thing to do after bug fixing)
+- there should be two types of scheduled tasks: (should be the next thing to do after bug fixing, very high priority)
     - normal tasks with fixed times
     - tasks that are planned for a specific day but without concrete timeing
         - these may still have a duration
@@ -34,7 +34,10 @@
 - checklist view
 - visualize if a TaskBlock is done
 - little indicator that is on the current time
-- permanently save the tasks, maybe in a sql database, but should be single file to make syncing easier
+- permanently save the tasks (high priority!)
+    - settings + theme should be saved too
+    - best if it were just a single file for easier syncing (user manually does it)
+    - should be a clean solution, im not sure wether i should use text to make it pastable into ai or sql
 - settings popup with every setting
 - feature tour on first start
 - multiple language support (english and german)

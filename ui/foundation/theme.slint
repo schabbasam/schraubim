@@ -81,8 +81,8 @@ export global Theme {
     
     // 18 borders because 14 for columns + 2 leading + 2 for scrollbar
     out property <length> task-block-width: max(60px,
-        (window-width - time-axis-width - 2 * scrollbar-width
-            - 3 * spacing-medium - 18 * border-width) / 9
+        floor((window-width - time-axis-width - 2 * scrollbar-width
+            - 3 * spacing-medium - 18 * border-width) / 9 / 1px) * 1px
     );
 
     out property <length> panel-width:
