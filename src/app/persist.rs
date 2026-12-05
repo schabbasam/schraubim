@@ -2,12 +2,123 @@
 // save and loads all data in a single JSON file
 
 // ---- imports ----
+use std::collections::HashSet; // used to detect duplicate task ids
+use std::fs; // file system, read and write things
+use std::io::ErrorKind; // to distinguish "file not found" from real io errors
+use std::path::PathBuf; // returned by data_path()
+
 use crate::{ MainWindow, TaskForm, Theme };
+use crate::app::handlers::{ category_item, resolved_color };
+use crate::app::layout::{ normalize_duration, update_all_limits, DAY_MINUTES };
+use crate::app::recurrence::{ self, Series, SeriesMap, ALL_DAYS_MASK, WEEK_DAYS };
+use crate::app::store::Store;
+use crate::core::color::Color;
+use crate::core::task::{ reserve_task_ids, Category };
 
+use serde::{ Deserialize, Serialize };
+use slint::{ Color as SlintColor, ComponentHandle, Model, SharedString, VecModel };
+
+// ---- constants ----
+const APP_DIR: &str = "schraubim"; 
+const FILE_NAME: &str = "data.json";
+// temporary file to make saves atomic (write temp, then rename)
+const TEMP_EXT: &str = "json.tmp";
+// quarantines corrupt files instead of deleting them
+const CORRUPT_EXT: &str = "json.corrupt";
+// version written into every file and then checked on load
+const FORMAT_VERSION: u32 = 1;
+
+// ---- file format ----
+#[derive(Serialize, Deserialize, Default)]
+// Serialize and Deserialize convert struct <-> JSON, Default provides the baseline
+#[serde(default)]
+// this is a so called container-level attribute. it uses the default value as fallback
+// instead of throwing a parse error and gives forward compatibilty
 struct StoredTask {
+    // basically the same stuff as TaskForm
+    id: i32,
+    title: String,
+    column: i32,
+    week: i32,
+    start_minute: i32,
+    description: String,
+    duration: i32,
+    category: i32,
+    color: String,
+    completed: bool,
 
+    series: i32,
+    repeat: bool,
+    repeat_days: i32,
+    repeat_interval: i32,
+    untimed: bool,
 }
 
 impl From<&TaskForm> for StoredTask {
+    
+    // the constructor
+    fn from(t: &TaskForm) -> Self {
+        Self {
+            id: t.id,
+            title: t.title.to_string(), // SharedString -> String
+            column: t.column,
+            week: t.week,
+            start_minute: t.start_minute,
+            description: t.description.to_string(),
+            duration: t.duration,
+            category: t.category,
+            color: t.color.to_string(),
+            completed: t.completed,
 
+            series: t.series,
+            repeat: t.repeat,
+            repeat_days: t.repeat_days,
+            repeat_interval: t.repeat_interval,
+            untimed: t.untimed,
+        }
+    }
 }
+
+#[derive(Serialize, Deserialize)]
+struct StoredCategory {
+    id: u64,
+    name: String,
+    color: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct StoredSeries {
+    id: i32,
+    anchor_week: i32,
+    mask: i32,
+    interval: i32,
+    start: i32,
+    duration: i32,
+    skipped: Vec<(i32, i32)>, // <(week, column)>
+    // apparently Vec is better suited than HashSet for stable JSON
+}
+
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)] // supplies None when missing
+struct StoredSettings {
+    hour_height: Option<f32>,
+    // ill add a lot more later when there is a proper UI settings popup
+}
+
+#[derive(Serialize, Deserialize)]
+struct SaveData {
+    version: u32,
+    saved_week: i64, // week index at the time of saving
+    
+    // the serde default makes these optional
+    // this way the file stays loadable without these properties
+    #[serde(default)] settings: StoredSettings,
+    #[serde(default)] categories: Vec<StoredCategory>,
+    #[serde(default)] series: Vec<StoredSeries>,
+    
+    #[serde(default)] left: Vec<StoredTask>,
+    #[serde(default)] right: Vec<StoredTask>,
+    #[serde(default)] scheduled: Vec<StoredTask>,
+}
+
+
