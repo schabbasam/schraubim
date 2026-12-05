@@ -19,6 +19,7 @@ export component WeekView inherits Rectangle {
     in property <[string]> day-labels;
     in property <int> today-column: -1;
     in property <int> week-offset;
+    in-out property <bool> untimed-collapsed: false;
 
     property <length> view-h: wg.view-height;
     function fit-zoom() {
@@ -39,6 +40,9 @@ export component WeekView inherits Rectangle {
         scroll-y: wg.content-y;
         marker-start: wg.resize-start;
         marker-end: wg.resize-end;
+
+        top-offset: wg.grid-top;
+        untimed-collapsed <=> root.untimed-collapsed;
     }
 
     wg := WeekGrid {
@@ -50,6 +54,7 @@ export component WeekView inherits Rectangle {
         day-labels: root.day-labels;
         today-column: root.today-column;
         week-offset: root.week-offset;
+        untimed-collapsed: root.untimed-collapsed;
 
         task-placed(id, col, start) => {
             root.task-placed(id, col, start);
@@ -72,8 +77,13 @@ export component WeekView inherits Rectangle {
 
         VerticalLayout {
             Rectangle {
-                height: Theme.grid-top;
+                height: wg.grid-top;
                 background: Theme.surface;
+                Border { x: 0px; }
+
+                // same horizontal lines as in the WeekGrid
+                HorizontalBorder { y: Theme.control-height; }
+                HorizontalBorder { y: parent.height - self.height; }
             }
             
             Rectangle {
