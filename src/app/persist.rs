@@ -121,4 +121,24 @@ struct SaveData {
     #[serde(default)] scheduled: Vec<StoredTask>,
 }
 
+// two platform specific versions of the same function
+// if it is the normal native app, do this
+#[cfg(not(target_arch = "wasm32"))]
+fn data_path() -> Option<PathBuf> {
+    // data_dir asks for the OS specific user data directory
+    // e.g. ~/.local/share on Linux, %APPDATA% for Windows
+    // and ~/Library/Application Support on macOS
+    dirs::data_dir().map(|d| d.join(APP_DIR).join(FILE_NAME))
+    // map returns None if OS has no data dir
+}
+
+// for the web preview (webassembly)
+#[cfg(target_arch = "wasm32")]
+fn data_path() -> Option<PathBuf> {
+    // the entire storage thing won't work on the web demo anyway
+    None
+}
+
+// ---- save ----
+
 
