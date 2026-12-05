@@ -9,7 +9,7 @@ export component TimeAxis inherits Rectangle {
     in property <int> marker-start: Theme.no-minute;
     in property <int> marker-end: Theme.no-minute;
     
-    property <length> top-offset: Theme.control-height + 2 * Theme.border-width;
+    property <length> top-offset: Theme.grid-top;
     property <int> ticks: round(60 / Theme.tick-step); // marks per hour, follows resize step
 
     width: Theme.time-axis-width;
@@ -22,7 +22,7 @@ export component TimeAxis inherits Rectangle {
         x: parent.width - self.width;
         // exact same rounding as for TaskBlock so they are the same
         y: round(n * Theme.tick-step * Theme.hour-height / 60 / 1px) * 1px
-            + root.scroll-y + Theme.control-height + 2 * Theme.border-width;
+            + root.scroll-y + root.top-offset;
 
         // make the marks for hours bigger
         width: self.hour ? Theme.tick-major : Theme.tick-minor; 
@@ -33,8 +33,8 @@ export component TimeAxis inherits Rectangle {
     // the time text
     for h in 24 : Text {
         x: 0px;
-        y: round(h * Theme.hour-height / 1px) * 1px + root.scroll-y
-            - self.height / 2 + Theme.control-height + 2 * Theme.border-width;
+        y: round(h * Theme.hour-height / 1px) * 1px
+            + root.scroll-y - self.height / 2 + root.top-offset;
 
         width: parent.width - Theme.tick-major - Theme.spacing-small; // left of the longest stick
         height: Theme.control-height / 2;

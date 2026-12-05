@@ -27,6 +27,7 @@ export component MainWindow inherits Window {
     
     callback task-placed(int, int, int);
     callback task-resized(int, int, int);
+    callback task-untimed(int, int);
     callback task-to-panel(int, int, int);
     
     callback add-category(string, string);
@@ -189,6 +190,9 @@ export component MainWindow inherits Window {
 
                     task-placed(id, col, min) => {
                         root.task-placed(id, col, min);
+                    }
+                    task-untimed(id, col) => {
+                        root.task-untimed(id, col);
                     }
                     task-resized(id, start, duration) => {
                         root.task-resized(id, start, duration);
