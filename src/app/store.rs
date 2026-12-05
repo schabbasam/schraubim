@@ -20,6 +20,7 @@ pub struct Store {
     pub category_items: Rc<VecModel<CategoryItem>>,
     pub series: Rc<RefCell<SeriesMap>>,
     pub editing: Rc<Cell<i32>>, // id of the task being edited, 0 = none
+    pub base_week: i64, // week index at startup, all week offsets are relative to it
 }
 impl Store {
 
@@ -34,6 +35,7 @@ impl Store {
             category_items: Default::default(),
             series: Default::default(),
             editing: Default::default(),
+            base_week: crate::app::clock::current_week_index(),
         }
     }
 
