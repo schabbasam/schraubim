@@ -61,7 +61,8 @@ export component TaskBlock inherits Rectangle {
 
     out property <length> top-px:
         round(root.live-start * Theme.hour-height / 60 / 1px) * 1px;
-    property <length> exact-height: root.calendar-mode
+    property <length> exact-height: form.untimed 
+        ? Theme.untimed-block-height : root.calendar-mode
         ? round((root.live-start + root.live-duration) * Theme.hour-height / 60 / 1px) * 1px
             - root.top-px
         : max(1px, round(root.live-duration * Theme.hour-height / 60 / 1px) * 1px);
@@ -71,7 +72,7 @@ export component TaskBlock inherits Rectangle {
     
     clip: true;
     background: form.color-brush;
-    border-radius: Theme.radius-small;
+    border-radius: form.untimed ? Theme.radius-untimed : Theme.radius-small;
 
     // change opacity and border when dragged
     opacity: da.dragging ? 0.55 : 1.0;
