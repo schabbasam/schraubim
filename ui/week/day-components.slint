@@ -103,12 +103,29 @@ export component UntimedCell inherits Rectangle {
         interactive: false; // the wheel still scrolls
 
         stack := VerticalLayout {
-            
+            width: Theme.task-block-width;
+            alignment: start;
+
+            for task in root.tasks : Rectangle {
+                property <bool> shown: task.untimed
+                    && task.column == root.index && task.week == root.week-offset;
+                clip: true;
+                height: self.shown ? Theme.untimed-block-height + Theme.spacing-small : 0px;
+
+                TaskBlock {
+                    form: task;
+                    edit-requested(id) => { root.edit-requested(id); }
+                }
+            }
         }
     }
 
-    da := DragArea {
-
+    da := DropArea {
+        can-drop(event) => { return event.proposed-action; }
+        dropped(event) => {
+            root.dropped(Api.transfer-to-int(event.data), root.index);
+            return event.proposed-action;
+        }
     }
 }
 
