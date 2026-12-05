@@ -188,4 +188,26 @@ fn snapshot(app: &MainWindow, store: &Store) -> SaveData {
     }
 }
 
+pub fn save(app: &MainWindow, store: &Store) -> Result<(), String> {
 
+    // on wasm, it returns None, so we silently do nothing
+    let Some(path) = data_path() else { return Ok(()) };
+    
+    // serialize the snapshot to pretty-printed json
+    let json = serde_json::to_string_pretty(&snapshot(app, store))
+        .map_err(|e| e.to_string())?;
+    // map_err makes a String out of the error, ? sends it
+    
+    // ensure then directory exists
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    
+    // write to a sibling temp file first
+    let temp = path.with_extension(TEMP_EXT);
+    fs::write(&temp, json).map_err(|e| e.to_string())?;
+
+    // atomically move it into place, if it crashes before,
+    // only the temp file exists
+    fs::rename(&temp, &path).map_err(|e| e.to_string())
+}
