@@ -152,6 +152,7 @@ fn on_task_created(app: &MainWindow, store: &Store, draft: TaskDraft, task: &Tas
         color:          draft.color,
         color_brush:    brush,
         completed:      draft.completed,
+        untimed:        false,
 
         series:             0,
         repeat:             draft.repeat,
@@ -307,22 +308,25 @@ fn move_to_calendar(app: &MainWindow, store: &Store, id: i32, col: i32, start: i
     }
     
     // save old values
-    let was_scheduled = Rc::ptr_eq(src, &store.scheduled);
+    let in_scheduled = Rc::ptr_eq(src, &store.scheduled);
+    // untimed tasks live in scheduled too, but without a time slot
+    let was_timed = in_scheduled && !form.untimed;
     let (old_week, old_col) = (form.week, form.column);
 
     form.column         = col;
     form.start_minute   = free;
     form.duration       = dur;
     form.week           = week;
+    form.untimed        = false;
 
     // create the series on first placement
-    if !was_scheduled && form.repeat && form.series == 0 {
+    if !was_timed && form.repeat && form.series == 0 {
         recurrence::start_series(store, &mut form);
     }
     let series = form.series;
     
     // it is fine that the form gets moved to scheduled
-    if was_scheduled {
+    if in_scheduled {
         // replace its form data
         store.scheduled.set_row_data(index, form);
     } else {
@@ -334,7 +338,7 @@ fn move_to_calendar(app: &MainWindow, store: &Store, id: i32, col: i32, start: i
     
     // if a series task position got readjusted
     if series != 0 {
-        if was_scheduled {
+        if was_timed {
             recurrence::note_moved(store, series, (old_week, old_col), (week, col));
         }
         recurrence::apply_time(store, series, id, free, dur);
@@ -408,6 +412,7 @@ fn move_to_panel(store: &Store, id: i32, col: i32, mut at: usize) {
     // some indices might have shifted
     let Some((src, index, mut form)) = store.find_task(id) else { return };
     form.series = 0;
+    form.untimed = false;
     let target = store.panel_column(col);
 
     if Rc::ptr_eq(src, target) && index < at {
@@ -514,7 +519,9 @@ fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: Slint
         finish_edit(app, store);
         return;
     };
-    let scheduled = Rc::ptr_eq(model, &store.scheduled);
+
+    // untimed task are in scheduled but have to time slot to validate or repeat
+    let scheduled = Rc::ptr_eq(model, &store.scheduled) && !form.untimed;
     let dur = normalize_duration(draft.duration);
 
     if scheduled {
