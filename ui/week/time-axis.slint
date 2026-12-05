@@ -1,5 +1,5 @@
 
-import { Theme } from "../foundation/theme.slint";
+import { Theme, HorizontalBorder } from "../foundation/theme.slint";
 import { TimeFormat } from "../foundation/time-format.slint";
 import "../assets/fonts/RobotoMono.ttf";
 
@@ -9,7 +9,8 @@ export component TimeAxis inherits Rectangle {
     in property <int> marker-start: Theme.no-minute;
     in property <int> marker-end: Theme.no-minute;
     
-    property <length> top-offset: Theme.grid-top;
+    in property <length> top-offset; // set to WeekGrid.grid-top
+    in-out property <bool> untimed-collapsed: false;
     property <int> ticks: round(60 / Theme.tick-step); // marks per hour, follows resize step
 
     width: Theme.time-axis-width;
@@ -67,6 +68,51 @@ export component TimeAxis inherits Rectangle {
             
             horizontal-alignment: center;
             vertical-alignment: center;
+        }
+    }
+
+    // corner above the axis with button to open/close the untimed strip
+    Rectangle {
+        y: 0px;
+        width: 100%;
+        height: root.top-offset;
+        background: Theme.surface;
+
+        HorizontalBorder { y: Theme.control-height; }
+        HorizontalBorder { y: parent.height - self.height; }
+
+        // same cell as the untimed strip
+        Rectangle {
+            y: Theme.control-height + 2 * Theme.border-width;
+            height: parent.height - self.y - 2 * Theme.border-width;
+
+            background: toggle-ta.pressed ? Theme.control-pressed
+                      : toggle-ta.has-hover ? Theme.control-hover
+                      : transparent;
+            animate background { duration: Theme.anim-fast; }
+
+            HorizontalLayout {
+                y: 0px;
+                height: Theme.untimed-collapsed-height;
+                alignment: center;
+                spacing: Theme.spacing-small;
+
+                Text {
+                    text: root.untimed-collapsed ? "▼" : "▲";
+                    color: Theme.foreground-muted;
+                    font-size: 9px;
+                    vertical-alignment: center;
+                }
+                Image {
+                    width: Theme.time-icon-size;
+                    source: @image-url("../assets/icons/clock-fading.svg");
+                    colorize: Theme.foreground-muted;
+                }
+            }
+
+            toggle-ta := TouchArea {
+                clicked => { root.untimed-collapsed = !root.untimed-collapsed; }
+            }
         }
     }
 }
