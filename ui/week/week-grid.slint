@@ -1,5 +1,5 @@
 
-import { DayHeader, DayColumn } from "day-components.slint";
+import { DayHeader, DayColumn, UntimedCell } from "day-components.slint";
 import { Theme, HorizontalBorder } from "../foundation/theme.slint";
 import { TaskBlock } from "../task/task-block.slint";
 import { TaskForm, Api, DragState } from "../foundation/types.slint";
@@ -10,6 +10,7 @@ export component WeekGrid inherits VerticalLayout {
     in property <[TaskForm]> scheduled-tasks;
     callback task-placed(int, int, int);
     callback task-resized(int, int, int);
+    callback task-untimed(int, int); // id, column
     callback edit-requested(int);
 
     property <bool> resize-active: false;
@@ -71,7 +72,22 @@ export component WeekGrid inherits VerticalLayout {
             highlighted: i == root.today-column;
         }
     }
+
     HorizontalBorder {}
+
+    HorizontalLayout {
+        for i in 7 : UntimedCell {
+            tasks: root.scheduled-tasks;
+            index: i;
+            week-offset: root.week-offset;
+            highlighted: i == root.today-column;
+            
+            dropped(id, col) => { root.task-untimed(id, col); }
+            edit-requested(id) => { root.edit-requested(id); }
+        }
+    }
+
+    HorizontalLayout {}
     
     HorizontalLayout {
         vertical-stretch: 1;
@@ -133,7 +149,7 @@ export component WeekGrid inherits VerticalLayout {
                 }
 
                 for task in root.scheduled-tasks : TaskBlock {
-                    visible: task.week == root.week-offset;
+                    visible: task.week == root.week-offset && !task.untimed;
                     calendar-mode: true;
                     form: task;
                     scroll-y: fl.content-y;
