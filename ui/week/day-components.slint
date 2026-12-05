@@ -191,6 +191,34 @@ export component UntimedCell inherits Rectangle {
         }
     }
 
+    // ---- expanded: all untimed tasks of this day ----
+    Rectangle {
+        x: 2 * Theme.border-width;
+        y: Theme.spacing-small;
+        width: Theme.task-block-width;
+        height: parent.height - Theme.spacing-small;
+
+        opacity: root.collapsed ? 0 : 1;
+        visible: self.opacity > 0;
+        animate opacity { duration: Theme.anim-medium; }
+
+        stack := VerticalLayout {
+            alignment: start;
+
+            for task in root.tasks : Rectangle {
+                property <bool> shown: task.untimed
+                    && task.column == root.index && task.week == root.week-offset;
+                clip: true;
+                height: self.shown ? Theme.untimed-block-height + Theme.spacing-small : 0px;
+
+                TaskBlock {
+                    form: task;
+                    edit-requested(id) => { root.edit-requested(id); }
+                }
+            }
+        }
+    }
+
     da := DropArea {
         can-drop(event) => { return event.proposed-action; }
         dropped(event) => {
