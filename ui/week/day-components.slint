@@ -1,6 +1,7 @@
 
 import { Theme, Border } from "../foundation/theme.slint";
 import { Api, TaskForm } from "../foundation/types.slint";
+import { TaskBlock } from "../task/task-block.slint";
 
 export component DayHeader inherits HorizontalLayout {
     in property <string> text: "Someday";
@@ -73,3 +74,42 @@ export component DayColumn inherits Rectangle {
         }
     }
 }
+
+// one cell in the strip above the grid just for a day
+export component UntimedCell inherits Rectangle {
+    in property <[TaskForm]> tasks;
+    in property <int> index;
+    in property <int> week-offset;
+    in property <bool> highlighted: false;
+
+    callback dropped(int, int); // id, column
+    callback edit-requested(int);
+
+    width: Theme.column-width;
+    height: Theme.untimed-height;
+    background: da.has-drag ? Theme.surface-raised
+              : root.highlighted ? Theme.today-tint
+              : Theme.surface;
+
+    Border { x: 0px; }
+
+    Flickable {
+        x: 2 * Theme.border-width;
+        y: Theme.spacing-small;
+        width: Theme.task-block-width;
+        height: root.height - 2 * Theme.spacing-small;
+
+        content-height: stack.preferred-height;
+        interactive: false; // the wheel still scrolls
+
+        stack := VerticalLayout {
+            
+        }
+    }
+
+    da := DragArea {
+
+    }
+}
+
+
