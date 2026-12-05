@@ -11,8 +11,9 @@ use crate::app::layout::*;
 use crate::app::store::Store;
 use crate::app::visuals::calculate_drag_colors;
 use crate::app::recurrence;
+use crate::app::persist;
 
-use crate::core::task::{ Task, Category };
+use crate::core::task::{ allocate_task_id, Task, Category };
 use crate::core::color::Color;
 
 // ---- entry point ----
@@ -91,8 +92,27 @@ fn set_status(app: &MainWindow, message: impl Into<SharedString>, is_error: bool
     app.set_is_error(is_error);
 }
 
+// save everything, a failure shows up in the status
+fn autosave(app: &MainWindow, store: &Store) {
+    if let Err(e) = persist::save(app, store) {
+        eprintln!("error while saving: {e}");
+        set_status(app, "saving failed", true);
+    }
+}
+
+// the ui representation of a category
+pub fn category_item(cat: &Category) -> CategoryItem {
+    let c = cat.color();
+    CategoryItem {
+        id: cat.id() as i32,
+        name: cat.name().into(),
+        color: c.to_hex().into(),
+        color_brush: SlintColor::from_rgb_u8(c.red(), c.green(), c.blue()).into(),
+    }
+}
+
 // convert form.color into SlintColor, fallback is default
-fn resolved_color(hex: &str, default: SlintColor) -> SlintColor {
+pub fn resolved_color(hex: &str, default: SlintColor) -> SlintColor {
     Color::from_hex(hex)
         .map(|c| SlintColor::from_rgb_u8(c.red(), c.green(), c.blue()))
         .unwrap_or(default)
@@ -166,6 +186,7 @@ fn on_task_created(app: &MainWindow, store: &Store, draft: TaskDraft, task: &Tas
         .push(form);
 
     set_status(app, "task created", false);
+    autosave(app, store);
 }
 
 // ---- api ----
@@ -349,6 +370,7 @@ fn move_to_calendar(app: &MainWindow, store: &Store, id: i32, col: i32, start: i
     // spawn the series if not already done
     recurrence::materialize_week(store, week);
     set_status(app, "", false);
+    autosave(app, store);
 }
 
 
@@ -633,5 +655,6 @@ fn move_to_untimed(app: &MainWindow, store: &Store, id: i32, col: i32) {
 
     update_all_limits(&store.scheduled);
     set_status(app, "", false);
+    autosave(app, store);
 }
 
