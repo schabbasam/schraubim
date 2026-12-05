@@ -36,6 +36,11 @@ pub fn allocate_task_id() -> u64 {
     NEXT_TASK_ID.fetch_add(1, Ordering::Relaxed)
 }
 
+// make sure frehsly allocated ids never collide with loaded ones
+pub fn reserve_task_ids(highest_used: u64) {
+    NEXT_TASK_ID.fetch_max(highest_used + 1, Ordering::Relaxed);
+}
+
 impl Task {
 
     pub fn validate_title(title: &str) -> Result<(), String> {
@@ -161,6 +166,24 @@ impl Category {
 
         let id = NEXT_CATEGORY_ID.fetch_add(1, Ordering::Relaxed);
 
+        Ok(Self {id, name, color})
+    }
+    
+    // rebuilds a saved cateory with its old id
+    pub fn restore(id: u64, name: impl Into<String>, color: Color) -> Result<Self, String> {
+        let name = name.into();
+
+        if id == 0 {
+            return Err("invalid category id".to_string());
+        }
+        if name.trim().is_empty() {
+            return Err("category name cannot be empty".to_string());
+        }
+        if name.chars().count() > MAX_CATEGORY_NAME {
+            return Err("category name too long".to_string());
+        }
+
+        NEXT_CATEGORY_ID.fetch_max(id + 1, Ordering::Relaxed);
         Ok(Self {id, name, color})
     }
 
