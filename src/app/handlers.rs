@@ -608,6 +608,30 @@ fn wire_task_untimed(app: &MainWindow, store: Store) {
 }
 
 fn move_to_untimed(app: &MainWindow, store: &Store, id: i32, col: i32) {
+    let Some((_, _, form)) = store.find_task(id) else { return };
+    
+    // just like leaving for the panel: siblings vanish, repeat flag stays
+    if form.series != 0 {
+        recurrence::dissolve(store, form.series, id);
+    }
 
+    // rows may have shifted after the dissolve
+    let Some((src, index, mut form)) = store.find_task(id) else { return };
+    form.series         = 0;
+    form.untimed        = true;
+    form.column         = col.clamp(0, recurrence::WEEK_DAYS - 1);
+    form.week           = app.get_week_offset();
+    form.start_minute   = 0;
+    form.duration       = normalize_duration(form.duration);
+
+    if Rc::ptr_eq(src, &store.scheduled) {
+        store.scheduled.set_row_data(index, form);
+    } else {
+        src.remove(index);
+        store.scheduled.push(form);
+    }
+
+    update_all_limits(&store.scheduled);
+    set_status(app, "", false);
 }
 
