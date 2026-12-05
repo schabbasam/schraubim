@@ -126,11 +126,8 @@ export global Theme {
     
     // ---- untimed ----
     out property <length> untimed-block-height: 22px;
-    out property <length> untimed-height: 2 * untimed-block-height + 3 * spacing-small;
-    out property <length> radius-untimed: 8px; // rounded = no fixed time
-    // top of the grid: header + border + untimed strip + border
-    out property <length> grid-top: 
-        control-height + 2 * border-width + untimed-height + 2 * border-width;
+    out property <length> untimed-collapsed-height: 18px; // thin summary bar
+    out property <length> radius-untimed: 8px; // rounded means no fixed time
 }
 
 export component Border inherits Rectangle {

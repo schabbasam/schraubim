@@ -82,40 +82,110 @@ export component UntimedCell inherits Rectangle {
     in property <int> index;
     in property <int> week-offset;
     in property <bool> highlighted: false;
+    in property <bool> collapsed: false;
 
     callback dropped(int, int); // id, column
     callback edit-requested(int);
+    
+    // this is the height this cell needs to show all its untimed tasks
+    preferred-height:
+        max(stack.preferred-height, Theme.untimed-block-height + Theme.spacing-small)
+        + Theme.spacing-small;
+    
+    // number of untimed tasks of this day
+    property <int> untimed-count: round(
+        stack.preferred-height / (Theme.untimed-block-height + Theme.spacing-small)
+    );
+    
+    // minutes planned on this day (timed + untimed), measured by measure
+    property <int> planned-minutes: round(measure.preferred-width / 1px);
+    property <float> hours: round(root.planned-minutes / 6) / 10; // one decimal
 
     width: Theme.column-width;
-    height: Theme.untimed-height;
+    clip: true;
     background: da.has-drag ? Theme.surface-raised
               : root.highlighted ? Theme.today-tint
               : Theme.surface;
 
     Border { x: 0px; }
-
-    Flickable {
-        x: 2 * Theme.border-width;
-        y: Theme.spacing-small;
-        width: Theme.task-block-width;
-        height: root.height - 2 * Theme.spacing-small;
-
-        content-height: stack.preferred-height;
-        interactive: false; // the wheel still scrolls
-
-        stack := VerticalLayout {
-            width: Theme.task-block-width;
-            alignment: start;
-
+    
+    // never visible, only measured
+    // a layouts preferred-width is the sum of children's preferred widths
+    Rectangle {
+        width: 0px;
+        height: 0px;
+        measure := HorizontalLayout {
             for task in root.tasks : Rectangle {
-                property <bool> shown: task.untimed
-                    && task.column == root.index && task.week == root.week-offset;
-                clip: true;
-                height: self.shown ? Theme.untimed-block-height + Theme.spacing-small : 0px;
+                preferred-width: (task.column == root.index && task.week == root.week-offset)
+                    ? task.duration * 1px : 0px;
+            }
+        }
+    }
 
-                TaskBlock {
-                    form: task;
-                    edit-requested(id) => { root.edit-requested(id); }
+    // ---- collapsed: thin bar with the planned time ----
+    Rectangle {
+        y: 0px;
+        height: Theme.untimed-collapsed-height;
+
+        // slowly appears and disappears
+        opacity: root.collapsed ? 1 : 0;
+        visible: self.opacity > 0;
+        animate opacity { duration: Theme.anim-medium; }
+
+        Rectangle {
+            x: 2 * Theme.border-width;
+            y: Theme.spacing-small / 2;
+            width: Theme.task-block-width;
+            height: parent.height - Theme.spacing-small;
+
+            background: Theme.background;
+            border-radius: Theme.radius-small;
+            clip: true;
+            
+            // filled part = share of the  24h that is planned
+            Rectangle {
+                x: 0px;
+                width: parent.width * clamp(root.planned-minutes / 1440, 0, 1);
+                background: Theme.accent.with-alpha(0.5);
+            }
+            
+            HorizontalLayout {
+                padding-left: Theme.spacing-small;
+                padding-right: Theme.spacing-small;
+                spacing: Theme.spacing-small;
+
+                // elides first when the cell is narrow
+                Text {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    text: "" + root.hours + "/24h";
+                    color: Theme.foreground;
+                    font-size: Theme.font-size-small;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                
+                // count of untimed tasks with a little icon
+                if root.untimed-count > 0 : HorizontalLayout {
+                    spacing: 2px;
+
+                    Text {
+                        text: "(" + root.untimed-count;
+                        color: Theme.foreground-muted;
+                        font-size: Theme.font-size-small;
+                        vertical-alignment: center;
+                    }
+                    Image {
+                        width: Theme.time-icon-size;
+                        source: @image-url("../assets/icons/clock-fading.svg");
+                        colorize: Theme.foreground-muted;
+                    }
+                    Text {
+                        text: ")";
+                        color: Theme.foreground-muted;
+                        font-size: Theme.font-size-small;
+                        vertical-alignment: center;
+                    }
                 }
             }
         }

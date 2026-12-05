@@ -3,10 +3,8 @@
 
 ## problems (not all of these are more important than future features right now)
 - animations are a little ungood (look at the comment in task-panel.slint); low priority
-- all the texts in TaskBlock are way too close to the borders when elided, so that the first letter is cut off, if it doesnt fit anyways, it should have a little padding on the left and right
 - on the custom monospace font, the font-weight setting doesnt work (nothing changes)
     - a fix could be using the static variants that come with it when you download the font
-- sometimes the TaskBlock width doesn't fill the DayColumn width and it looks ugly (probably rounding error)
 
 ## future features
 - i have a really cool idea for a color picker (low priority)
@@ -16,21 +14,11 @@
     - the triangle also has a little movable dot that can be dragged (or clicked) anywhere inside the 3 point gradient
     - im not sure if this is way too overkill or even doable in the first place or if it is intuitive
 - clean up and sort theme.slint, and try to reduce numbers (make properties point at each other if it makes sense)
-- very annoying that min-duration and max-duration aren't set in the same way (one is in Theme, other is a MainWindow property)
-- increase max zoom
-- change TaskBlock default border color to be distinct from the vertical column borders, and the horizontal lines as well
 - timeaxis marker marker should adjust to the color of the task + it should also show when it is being edited
 
 - also add a month view, like a standard calendar, and briefly show the names and color of the tasks in them (maybe scrollable)
 - duplicate tasks or copy them somehow
 - drop down menu in top bar or something to select how many days should be shown at once
-- there should be two types of scheduled tasks: (should be the next thing to do after bug fixing, very high priority)
-    - normal tasks with fixed times
-    - tasks that are planned for a specific day but without concrete timeing
-        - these may still have a duration
-        - could be stored on top or in the DayHeaders, only shown if collapsed or scrolled above the headers
-        - if tasks are dropped into month view in a day, they also land there
-        - differenciate slightly, for example rounded corners for tasks without fix times
 - checklist view
 - visualize if a TaskBlock is done
 - little indicator that is on the current time
@@ -41,7 +29,21 @@
 - settings popup with every setting
 - feature tour on first start
 - multiple language support (english and german)
-- idk how its called but these little texts when you keep hovering a ui element
+- idk how its called but these little texts when you keep hovering a ui element (oh theyre called tooltips)
 - make setting for wether the resize-step and positioning step should get smaller with zoom or not
 
 ## notes
+
+- the UI for untimed tasks needs improvement
+    - there should be a little collabsable thing under the DayHeaders
+    - if it is not collapsed/open:
+        - list all the untimed tasks
+        - no flickable
+        - height should be exactly enough to fit all the untimed tasks
+        - same height for the whole week
+    - if collapsed:
+        - show thin bar for each day that shows how much time is already planned for that day (for example 13.4/24h) + in brackets, show how many untimed tasks there are with the clock-fading.svg icon
+        - dont forget to make it ellide properly just like the text in TaskBlock (with spacings left and right)
+    - the button to open/close this should be in the space above the TimeAxis on the exact same cell as the little bar and the icon should be a triangle up/down and the clock-fading.svg
+    - dont forget to put the make the borders and horizontal borders properly
+    - a little animation for collapse just like TaskAttributes
