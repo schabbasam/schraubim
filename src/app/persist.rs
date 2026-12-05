@@ -140,5 +140,52 @@ fn data_path() -> Option<PathBuf> {
 }
 
 // ---- save ----
+fn stored_tasks(m: &VecModel<TaskForm>) -> Vec<StoredTask> {
+    m.iter() // iterate through every task and construct a StoredTask
+        .map(|t| StoredTask::from(&t))
+        .collect() // gather into a Vec
+}
+
+// builds an immutable snapshot of everything that should persist
+fn snapshot(app: &MainWindow, store: &Store) -> SaveData {
+
+    // store stuff are RefCells, so this is how we borrow it immutably
+    let categories = store.categories.borrow().iter()
+        .map(|c| StoredCategory {
+            id: c.id(),
+            name: c.name().to_string(),
+            color: c.color().to_hex(),
+        }).collect(); // make a Vec<StoredCategory> out of it
+    
+    // same stuff as above
+    let mut series: Vec<StoredSeries> = store.series.borrow().iter()
+        .map(|(id, s)| { // for every series
+            let mut skipped: Vec<(i32, i32)> = s.skipped.iter().copied().collect();
+            skipped.sort(); // so the JSON diffs are reasonable
+            StoredSeries {
+                id: *id, // deref the borrowed key
+                anchor_week: s.anchor_week,
+                mask: s.mask,
+                interval: s.interval,
+                start: s.start,
+                duration: s.duration,
+                skipped,
+            }
+        }).collect();
+    series.sort_by_key(|s| s.id); // sort by id
+
+    SaveData {
+        version: FORMAT_VERSION,
+        saved_week: store.base_week,
+        settings: StoredSettings {
+            hour_height: Some(app.global::<Theme>().get_hour_height()),
+        },
+        categories,
+        series,
+        left: stored_tasks(&store.left),
+        right: stored_tasks(&store.right),
+        scheduled: stored_tasks(&store.scheduled),
+    }
+}
 
 
