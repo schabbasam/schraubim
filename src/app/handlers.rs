@@ -28,6 +28,7 @@ pub fn wire_all(app: &MainWindow, store: Store) {
     wire_edit_task      (app, store.clone());
     wire_cancel_edit    (app, store.clone());
     wire_balance_panel  (app, store.clone(), m.clone());
+    wire_task_untimed   (app, store.clone());
 }
 
 
@@ -594,3 +595,19 @@ fn wire_balance_panel(app: &MainWindow, store: Store, m: UiMetrics) {
         store.balance_columns(m.hour_height());
     });
 }
+
+
+// ---- drag to the untimed strip ----
+
+fn wire_task_untimed(app: &MainWindow, store: Store) {
+    let weak = app.as_weak();
+    app.on_task_untimed(move |id, col| {
+        let Some(app) = weak.upgrade() else { return };
+        move_to_untimed(&app, &store, id, col);
+    });
+}
+
+fn move_to_untimed(app: &MainWindow, store: &Store, id: i32, col: i32) {
+
+}
+
