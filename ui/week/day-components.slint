@@ -143,10 +143,15 @@ export component UntimedCell inherits Rectangle {
             clip: true;
             
             // filled part = share of the  24h that is planned
+            // like a horizontal progress bar
             Rectangle {
                 x: 0px;
                 width: parent.width * clamp(root.planned-minutes / 1440, 0, 1);
                 background: Theme.accent.with-alpha(0.5);
+                animate width {
+                    duration: Theme.anim-medium;
+                    easing: ease-out-quart;
+                }
             }
             
             HorizontalLayout {
@@ -162,6 +167,9 @@ export component UntimedCell inherits Rectangle {
                     color: Theme.foreground;
                     font-size: Theme.font-size-small;
                     vertical-alignment: center;
+                    // centered text if there is no untimed task
+                    horizontal-alignment: root.untimed-count > 0
+                        ? TextHorizontalAlignment.left : TextHorizontalAlignment.center;
                     overflow: elide;
                 }
                 
