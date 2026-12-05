@@ -380,8 +380,9 @@ fn wire_task_resized(app: &MainWindow, store: Store) {
     let weak = app.as_weak();
     app.on_task_resized(move |id, start, dur| {
         let Some(app) = weak.upgrade() else { return };
-        if let Err(e) = resize(&store, id, start, dur) {
-            set_status(&app, e, true);
+        match resize(&store, id, start, dur) {
+            Ok(()) => autosave(&app, &store),
+            Err(e) => set_status(&app, e, true),
         }
     });
 }
@@ -419,8 +420,11 @@ fn resize(store: &Store, id: i32, start: i32, dur: i32) -> Result<(), String> {
 // ---- drag into task panel column ----
 
 fn wire_task_to_panel(app: &MainWindow, store: Store) {
+    let weak = app.as_weak();
     app.on_task_to_panel(move |id, col, at| {
+        let Some(app) = weak.upgrade() else { return };
         move_to_panel(&store, id, col, at.max(0) as usize);
+        autosave(&app, &store);
     });
 }
 
@@ -461,15 +465,10 @@ fn wire_add_category(app: &MainWindow, store: Store) {
 
         match Category::new(name.to_string(), color) {
             Ok(cat) => {
-                let c = cat.color();
-                store.category_items.push(CategoryItem {
-                    id: cat.id() as i32,
-                    name: cat.name().into(),
-                    color: c.to_hex().into(),
-                    color_brush: SlintColor::from_rgb_u8(c.red(), c.green(), c.blue()).into(),
-                });
+                store.category_items.push(category_item(&cat));
                 store.categories.borrow_mut().push(cat);
                 set_status(&app, "category created", false);
+                autosave(&app, &store);
             }
             Err(e) => set_status(&app, e, true),
         }
@@ -607,14 +606,18 @@ fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: Slint
     recurrence::materialize_week(store, app.get_week_offset());
     finish_edit(app, store);
     set_status(app, "task saved", false);
+    autosave(app, store);
 }
 
 
 // ---- balance columns ----
 
 fn wire_balance_panel(app: &MainWindow, store: Store, m: UiMetrics) {
+    let weak = app.as_weak();
     app.on_balance_panel(move || {
+        let Some(app) = weak.upgrade() else { return };
         store.balance_columns(m.hour_height());
+        autosave(&app, &store);
     });
 }
 
