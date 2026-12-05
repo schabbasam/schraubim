@@ -32,7 +32,6 @@ export component TaskAttributes inherits Rectangle {
     // ---- max length ----
     in property <int> max-title: 0;
     in property <int> max-description: 0;
-    in property <int> max-duration: 0;
 
     // ---- callbacks ----
     callback save-task(TaskDraft);
@@ -156,7 +155,7 @@ export component TaskAttributes inherits Rectangle {
                     SpinBox {
                         step-size: Theme.resize-step;
                         minimum: Theme.min-duration;
-                        maximum: root.max-duration;
+                        maximum: Theme.max-duration;
                         value <=> root.duration-input;
                     }
 

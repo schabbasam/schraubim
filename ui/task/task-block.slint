@@ -81,8 +81,10 @@ export component TaskBlock inherits Rectangle {
     
     property <color> text-color: self.background.to-oklch().lightness > 0.6
         ? Theme.background : Theme.foreground;
-    
-    property <color> edge: form.color-brush.to-oklch().lightness > 0.6
+
+    // new border color for tasks with default color
+    property <color> edge: form.color == "" ? Theme.task-border-default
+        : form.color-brush.to-oklch().lightness > 0.6
         ? form.color-brush.darker(0.3) : form.color-brush.brighter(0.4);
 
     property <length> time-avail: root.width - 4 * Theme.border-width - 2 * Theme.spacing-small;

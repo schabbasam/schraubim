@@ -61,7 +61,6 @@ export component MainWindow inherits Window {
     in-out property <bool> edit-mode: false;
     in-out property <int> max-title;
     in-out property <int> max-description;
-    in-out property <int> max-duration;
 
     in-out property <string> date-text;
     in-out property <string> time-text;
@@ -161,7 +160,6 @@ export component MainWindow inherits Window {
 
                         max-title <=> root.max-title;
                         max-description <=> root.max-description;
-                        max-duration <=> root.max-duration;
 
                         title-input <=> root.title-input;
                         description-input <=> root.description-input;

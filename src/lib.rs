@@ -21,7 +21,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
     app.set_min_interval(MIN_INTERVAL);
     app.set_max_interval(MAX_INTERVAL);
     
-    app.set_max_duration(MAX_DURATION as i32);
+    app.global::<Theme>().set_max_duration(MAX_DURATION as i32);
     app.global::<Theme>().set_min_duration(MIN_DURATION as i32);
 
     app.set_repeat_interval_input(MIN_INTERVAL);

@@ -68,6 +68,7 @@ export global Theme {
     // ---- task block ----
     in-out property <length> hour-height:           50px;
     in property <int> min-duration: 5; // placeholder, syncs with Rust at startup
+    in property <int> max-duration: 1440; // also syncs
 
     // ---- proportions ----
     in-out property <length> min-hour-height: 30px;
@@ -107,7 +108,7 @@ export global Theme {
     out property <length> button-width:         100px;
     out property <length> button-width-wide:    140px;
     out property <length> slider-width:         140px;
-    in property <length> max-hour-height:       120px;
+    in property <length> max-hour-height:       240px;
     out property <length> tick-major:           12px;
     out property <length> tick-minor:           6px;
     out property <length> checkbox-size:        20px;
@@ -121,6 +122,7 @@ export global Theme {
 
     out property <int> no-minute: -1;
     out property <length> marker-height: 16px;
+    out property <color> task-border-default: #7c72e8;
 }
 
 export component Border inherits Rectangle {
