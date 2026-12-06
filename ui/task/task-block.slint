@@ -75,7 +75,8 @@ export component TaskBlock inherits Rectangle {
     border-radius: form.untimed ? Theme.radius-untimed : Theme.radius-small;
 
     // change opacity and border when dragged
-    opacity: da.dragging ? 0.55 : 1.0;
+    opacity: da.dragging ? 0.55 : form.completed
+        ? Theme.completed-opacity : 1.0;
     border-width: Theme.border-width * 2;
     border-color: da.dragging ? DragState.colors.border : root.edge;
     animate opacity { duration: Theme.anim-fast; }
@@ -227,7 +228,19 @@ export component TaskBlock inherits Rectangle {
         colorize: root.text-color.with-alpha(0.7);
         width: Theme.time-icon-size;
         height: Theme.time-icon-size;
-        x: root.height - self.width - Theme.spacing-small;
+        x: root.width - self.width - Theme.spacing-small;
+        y: Theme.spacing-small;
+    }
+    
+    // check mark if completed
+    if form.completed 
+        && root.exact-height >= Theme.time-icon-size + 2 * Theme.spacing-small 
+    : Image {
+        source: @image-url("../assets/icons/check.svg");
+        colorize: root.text-color.with-alpha(0.7);
+        width: Theme.time-icon-size;
+        height: Theme.time-icon-size;
+        x: Theme.spacing-small;
         y: Theme.spacing-small;
     }
 
