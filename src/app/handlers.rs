@@ -31,6 +31,7 @@ pub fn wire_all(app: &MainWindow, store: Store) {
     wire_balance_panel  (app, store.clone(), m.clone());
     wire_task_untimed   (app, store.clone());
     wire_duplicate_task (app, store.clone(), m.clone());
+    wire_delete_task    (app, store.clone());
 }
 
 
@@ -634,6 +635,27 @@ fn wire_duplicate_task(app: &MainWindow, store: Store, m: UiMetrics) {
 
         store.shorter_panel_column(m.hour_height()).push(form);
         set_status(&app, "task duplicated", false);
+        autosave(&app, &store);
+    });
+}
+
+
+// ---- delete ----
+
+fn wire_delete_task(app: &MainWindow, store: Store) {
+    let weak = app.as_weak();
+    app.on_delete_task(move || {
+        let Some(app) = weak.upgrade() else { return };
+        let Some((model, index, form)) = store.find_task(store.editing.get()) else { return };
+
+        model.remove(index);
+        if form.series != 0 {
+            recurrence::note_deleted(&store, form.series, (form.week, form.column));
+        }
+
+        update_all_limits(&store.scheduled);
+        finish_edit(&app, &store);
+        set_status(&app, "task deleted", false);
         autosave(&app, &store);
     });
 }
