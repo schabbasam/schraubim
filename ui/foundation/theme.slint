@@ -1,136 +1,137 @@
 
+import "../assets/fonts/RobotoMono/RobotoMono-Regular.ttf";
+import "../assets/fonts/RobotoMono/RobotoMono-Bold.ttf";
+
+// this is my very own theme that makes everything look consistent
 // this is my very own theme that makes everything look consistent
 export global Theme {
-    // ---- surfaces ----
-    out property <brush> background:        #111024;
-    out property <brush> surface:           #191938;
-    out property <brush> surface-raised:    #252754;
+    // ---- colors: surfaces ----
+    in-out property <brush> background:     #111024;
+    in-out property <brush> surface:        #191938;
+    in-out property <brush> surface-raised: #252754;
 
-    // ---- text ----
-    out property <brush> foreground:        #f1effa;
-    out property <brush> foreground-muted:  #b8b3cd;
-    out property <brush> on-accent:         #ffffff; // text color on accent
+    // ---- colors: text ----
+    in-out property <brush> foreground:       #f1effa;
+    in-out property <brush> foreground-muted: #b8b3cd;
+    out property <brush> on-accent:           #ffffff; // text color on accent
 
-    // ---- accents ----
-    out property <brush> accent:            #7c72e8;
-    out property <brush> accent-hover:      #9289f5;
-    out property <brush> accent-pressed:    #6258cc;
-    out property <brush> accent-disabled:   #49446f;
+    // ---- colors: accents ----
+    in-out property <brush> accent:         #7c72e8;
+    out property <brush> accent-hover:      accent.brighter(0.2);
+    out property <brush> accent-pressed:    accent.darker(0.2);
+    out property <brush> accent-disabled:   accent.darker(0.5);
 
-    // ---- controls ----
-    out property <brush> control-bg:        #252754;
-    out property <brush> control-hover:     #252865; // the hover shoulnt be too different
-    out property <brush> control-pressed:   #3b3f7d;
-    out property <brush> control-disabled:  #1a192a;
+    // ---- colors: controls ----
+    out property <brush> control-bg:        surface-raised;
+    out property <brush> control-hover:     surface-raised.brighter(0.1); // shouldnt be too different
+    out property <brush> control-pressed:   surface-raised.brighter(0.4);
+    out property <brush> control-disabled:  surface.darker(0.3);
 
-    // ---- lines ----
-    out property <brush> border:            #3c3e5a;
-    out property <brush> border-focus:      #7c72e8;
-    out property <brush> border-disabled:   #242537;
+    // ---- colors: lines ----
+    in-out property <brush> border:         #3c3e5a;
+    out property <brush> border-focus:      accent;
+    out property <brush> border-disabled:   border.darker(0.4);
+    out property <brush> popup-border:      accent-hover;
+    out property <brush> grid-minor:        border.with-alpha(0.33);
+    out property <brush> today-tint:        accent.with-alpha(0.11); // half transparent
 
-    // ---- feedback ----
-    out property <brush> danger:            #ff6b6b;
-    out property <brush> success:           #55d6a5;
+    // ---- colors: feedback ----
+    in-out property <brush> danger:         #ff6b6b;
+    in-out property <brush> success:        #55d6a5;
 
-    // ---- shapes & metrics ----
+    // ---- shapes & spacing ----
     out property <length> radius-small:     2px;
     out property <length> radius-medium:    4px;
     out property <length> spacing-small:    4px;
     out property <length> spacing-medium:   8px;
     out property <length> spacing-large:    12px;
-    out property <length> control-height:   32px;
-    
     out property <length> border-width:     1px;
     out property <length> focus-ring-width: 1.5px;
+    out property <length> control-height:   32px;
 
     // ---- typography ----
-    out property <length> font-size-small:   10px;
-    out property <length> font-size-medium:  14px;
-    out property <length> font-size-large:   16px;
-    out property <int> font-weight-normal:   400;
-    out property <int> font-weight-medium:   550;
-    out property <int> font-weight-bold:     700;
-    out property <string> monospace-font: "Roboto Mono";
-
-    out property <length> font-size-time:           12px;
-    out property <length> time-icon-size:           12px;
-    out property <length> time-comfort-margin:      16px; // extra room before icon appears
-    out property <length> time-row-height:          16px; 
-    out property <length> time-min-height:          36px; // one time row fits
-    out property <length> time-min-height-two-rows: 56px;
-    out property <length> category-min-height:      52px;
+    out property <length> font-size-small:  10px;
+    out property <length> font-size-medium: 14px;
+    out property <length> font-size-large:  16px;
+    out property <int> font-weight-normal:  400;
+    out property <int> font-weight-medium:  550;
+    out property <int> font-weight-bold:    700;
+    out property <string> monospace-font:   "Roboto Mono";
 
     // ---- motion ----
     out property <duration> anim-very-fast: 60ms;
     out property <duration> anim-fast:      120ms;
     out property <duration> anim-medium:    200ms;
 
-    // ---- task block ----
-    in-out property <length> hour-height:           50px;
-    in property <int> min-duration: 5; // placeholder, syncs with Rust at startup
-    in property <int> max-duration: 1440; // also syncs
+    // ---- window & layout ----
+    in-out property <length> window-width:  1280px;
+    out property <length> time-axis-width:  48px;
+    out property <length> scrollbar-width:  8px;
 
-    // ---- proportions ----
-    in-out property <length> min-hour-height: 30px;
-    out property <brush> today-tint:    #7c72e81c; // half transparent
-    out property <brush> popup-border:  #9289f5; 
-    out property <length> popup-border-width: 2px;
-    
-    in-out property <length> window-width: 1280px;
-    out property <length> time-axis-width: 48px;
-    out property <length> scrollbar-width: 8px;
-    
     // 18 borders because 14 for columns + 2 leading + 2 for scrollbar
     out property <length> task-block-width: max(60px,
         floor((window-width - time-axis-width - 2 * scrollbar-width
             - 3 * spacing-medium - 18 * border-width) / 9 / 1px) * 1px
     );
-
+    out property <length> column-width:     task-block-width + 2 * border-width;
     out property <length> panel-width:
         task-block-width * 2 + spacing-medium * 3 + scrollbar-width;
-
     out property <length> width-leftover: max(0px,
         window-width - time-axis-width - scrollbar-width
         - 3 * spacing-medium - 18 * border-width - 9 * task-block-width
     );
 
-    // ---- misc ----
+    // ---- week grid & zoom ----
+    in-out property <length> hour-height:       50px;
+    in-out property <length> min-hour-height:   30px;
+    in property <length> max-hour-height:       240px;
+    in property <int> min-duration:             5;    // placeholder, syncs with Rust at startup
+    in property <int> max-duration:             1440; // also syncs
+
     // resize steps depend on the zoom level: zoomed in = free, medium = 5, zoomed out = 10
     out property <int> resize-step: hour-height >= 100px ? 1
                                   : hour-height >= 60px  ? 5
                                   : 10;
-    out property <int> tick-step: max(resize-step, 5); // 5 or more
+    out property <int> tick-step:   max(resize-step, 5); // 5 or more
+    out property <length> tick-major:   12px;
+    out property <length> tick-minor:   tick-major / 2;
 
-    out property <length> column-width: task-block-width + 2 * border-width;
+    out property <int> grid-step:           30;
+    out property <int> grid-lines-per-hour: round(60 / grid-step);
+    out property <int> no-minute:           -1;
+    out property <length> marker-height:    16px;
+    out property <length> now-line-height:  2px;
+
+    // ---- task block ----
+    out property <color> task-border-default:   #7c72e8;
+    out property <float> completed-opacity:     0.6;
+    out property <length> font-size-time:           12px;
+    out property <length> time-icon-size:           font-size-time;
+    out property <length> time-comfort-margin:      16px; // extra room before icon appears
+    out property <length> time-row-height:          16px;
+    out property <length> time-min-height:          36px; // one time row fits
+    out property <length> time-min-height-two-rows: 56px;
+    out property <length> category-min-height:      52px;
+
+    // ---- untimed ----
+    out property <length> untimed-icon-size:        16px; // icon in the toggle button
+    out property <length> untimed-block-height:     22px;
+    out property <length> untimed-collapsed-height: 18px; // thin summary bar
+    out property <length> radius-untimed:           8px;  // rounded means no fixed time
+
+    // ---- drag & scroll ----
     out property <length> scroll-edge:  50px;
     out property <length> scroll-speed: 12px;
 
+    // ---- widgets & popups ----
     out property <length> button-width:         100px;
     out property <length> button-width-wide:    140px;
     out property <length> slider-width:         140px;
-    in property <length> max-hour-height:       240px;
-    out property <length> tick-major:           12px;
-    out property <length> tick-minor:           6px;
     out property <length> checkbox-size:        20px;
     out property <length> dot-size:             12px;
     out property <length> icon-slot:            20px;
     out property <length> popup-width:          260px;
-
-    out property <int> grid-step: 30;
-    out property <int> grid-lines-per-hour: round(60 / grid-step);
-    out property <brush> grid-minor: #3c3e5a55;
-
-    out property <int> no-minute: -1;
-    out property <length> marker-height: 16px;
-    out property <float> completed-opacity: 0.6;
-    out property <length> now-line-height: 2px;
-    out property <color> task-border-default: #7c72e8;
-    
-    // ---- untimed ----
-    out property <length> untimed-icon-size: 16px; // icon in the toggle button
-    out property <length> untimed-block-height: 22px;
-    out property <length> untimed-collapsed-height: 18px; // thin summary bar
-    out property <length> radius-untimed: 8px; // rounded means no fixed time
+    out property <length> popup-border-width:   2px;
 }
 
 export component Border inherits Rectangle {
