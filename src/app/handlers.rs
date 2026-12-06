@@ -30,6 +30,7 @@ pub fn wire_all(app: &MainWindow, store: Store) {
     wire_cancel_edit    (app, store.clone());
     wire_balance_panel  (app, store.clone(), m.clone());
     wire_task_untimed   (app, store.clone());
+    wire_duplicate_task (app, store.clone(), m.clone());
 }
 
 
@@ -610,6 +611,31 @@ fn apply_edit(app: &MainWindow, store: &Store, draft: &TaskDraft, default: Slint
     finish_edit(app, store);
     set_status(app, "task saved", false);
     autosave(app, store);
+}
+
+
+// ---- duplicate ----
+
+fn wire_duplicate_task(app: &MainWindow, store: Store, m: UiMetrics) {
+    let weak = app.as_weak();
+    app.on_duplicate_task(move || {
+        let Some(app) = weak.upgrade() else { return };
+        let Some((_, _, mut form)) = store.find_task(store.editing.get()) else { return };
+
+        form.id             = allocate_task_id() as i32;
+        form.series         = 0;
+        form.untimed        = false;
+        form.completed      = false;
+        form.column         = 0;
+        form.week           = 0;
+        form.start_minute   = 0;
+        form.min_start      = 0;
+        form.max_end        = DAY_MINUTES;
+
+        store.shorter_panel_column(m.hour_height()).push(form);
+        set_status(&app, "task duplicated", false);
+        autosave(&app, &store);
+    });
 }
 
 
