@@ -225,9 +225,9 @@ pub fn load(app: &MainWindow, store: &Store) -> Result<(), String> {
         Ok(t) => t, // normal case
         Err(e) if e.kind() == ErrorKind::NotFound => return Ok(()), // first start
         Err(e) => return Err(e.to_string()), // permissions or something else
-    }
+    };
 
-    let data: SaveData = match serde_json::from_str(&text) {
+    let data: SaveData = match serde_json::from_str::<SaveData>(&text) {
         Ok(d) if d.version <= FORMAT_VERSION => d, // accepted
         _ => {
             // either the json isn't formed correctly or the version is newer than this
