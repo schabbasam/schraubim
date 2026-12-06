@@ -20,6 +20,7 @@ export component WeekView inherits Rectangle {
     in property <int> today-column: -1;
     in property <int> week-offset;
     in property <int> editing-id;
+    in property <int> now-minute;
     in-out property <bool> untimed-collapsed: true; // collapsed at start
 
     property <length> view-h: wg.view-height;
@@ -58,6 +59,7 @@ export component WeekView inherits Rectangle {
         scheduled-tasks: root.scheduled-tasks;
         day-labels: root.day-labels;
         today-column: root.today-column;
+        now-minute: root.now-minute;
         week-offset: root.week-offset;
         untimed-collapsed: root.untimed-collapsed;
 

@@ -21,6 +21,7 @@ fn update_clock(app: &MainWindow) {
     let now = Local::now();
     app.set_date_text(now.format("%d.%m.%Y").to_string().into());
     app.set_time_text(now.format("%H:%M:%S").to_string().into());
+    app.set_now_minute((now.num_seconds_from_midnight() / SECONDS_PER_MINUTE) as i32);
 }
 
 pub fn update_week(app: &MainWindow) {

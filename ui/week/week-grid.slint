@@ -27,6 +27,7 @@ export component WeekGrid inherits VerticalLayout {
     in property <[string]> day-labels;
     in property <int> today-column: -1;
     in property <int> week-offset;
+    in property <int> now-minute;
     in property <bool> untimed-collapsed: false;
 
     // as tall as the fullest day, or thin bar when collapsed
@@ -188,6 +189,16 @@ export component WeekGrid inherits VerticalLayout {
                 }
             }
             
+            // line at the current time
+            if root.today-column >= 0 : Rectangle {
+                x: root.today-column * Theme.column-width;
+                y: round(root.now-minute * Theme.hour-height / 60 / 1px) * 1px
+                    + fl.content-y - self.height / 2;
+                width: Theme.column-width;
+                height: Theme.now-line-height;
+                background: Theme.danger;
+            }
+
             // edge zones: autoscroll while dragging
             top-zone := DropArea {
                 y: 0px;

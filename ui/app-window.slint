@@ -36,6 +36,7 @@ export component MainWindow inherits Window {
     callback save-task(TaskDraft);
     callback edit-task(int);
     callback cancel-edit();
+    callback duplicate-task();
 
     callback prev-week();
     callback next-week();
@@ -45,6 +46,7 @@ export component MainWindow inherits Window {
     in-out property <int> editing-id: 0;
     in-out property <[string]> day-labels;
     in-out property <int> today-column: -1;
+    in-out property <int> now-minute: 0;
 
     // task attributes input
     in-out property <string> title-input;
@@ -154,6 +156,7 @@ export component MainWindow inherits Window {
                         save-task(draft) => { root.save-task(draft); }
                         input-changed => { root.status-message = ""; }
                         cancel-edit() => { root.cancel-edit(); }
+                        duplicate-task() => { root.duplicate-task(); }
 
                         edit-mode <=> root.edit-mode;
                         status-message <=> root.status-message;
@@ -189,6 +192,7 @@ export component MainWindow inherits Window {
                     today-column: root.today-column;
                     week-offset: root.week-offset;
                     editing-id: root.editing-id;
+                    now-minute: root.now-minute;
 
                     task-placed(id, col, min) => {
                         root.task-placed(id, col, min);
