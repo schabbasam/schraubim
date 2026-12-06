@@ -276,4 +276,16 @@ pub fn note_moved(store: &Store, s_id: i32, from: (i32, i32), to: (i32, i32)) {
     }
 }
 
+// record that a task of series was deleted by user
+// its slot must not respawn and an empty series is dropped
+pub fn note_deleted(store: &Store, s_id: i32, slot: (i32, i32)) {
+    let empty = !store.scheduled.iter().any(|t| t.series == s_id);
+    let mut series = store.series.borrow_mut();
+
+    if empty {
+        series.remove(&s_id);
+    } else if let Some(s) = series.get_mut(&s_id) {
+        s.skipped.insert(slot);
+    }
+}
 
