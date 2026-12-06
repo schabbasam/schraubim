@@ -4,6 +4,7 @@ import { TaskAttributes } from "panels/task-attributes.slint";
 import { TopBar } from "panels/top-bar.slint";
 import { TaskForm, TaskDraft, CategoryItem, Api } from "foundation/types.slint";
 import { WeekView } from "week/week-view.slint";
+import { SettingsPanel } from "popups/settings-panel.slint";
 
 export { TaskForm, TaskDraft, CategoryItem }
 export { Api, Theme }
@@ -32,6 +33,8 @@ export component MainWindow inherits Window {
     
     callback add-category(string, string);
     callback open-settings();
+    callback reset-colors();
+    callback save-settings();
     
     callback save-task(TaskDraft);
     callback edit-task(int);
@@ -58,6 +61,7 @@ export component MainWindow inherits Window {
     in-out property <int> category-index: -1;
     in-out property <bool> completed-input;
     in-out property <bool> attributes-collapsed;
+    in-out property <bool> settings-open: false;
 
     in-out property <[TaskForm]> scheduled-tasks;
     in-out property <[CategoryItem]> categories;
@@ -91,12 +95,21 @@ export component MainWindow inherits Window {
     // had to do color on this one to make my rust code work
     // since im not using a gradient in the near future, it doesn't matter for now
     out property <color> default-task-color: Theme.surface-raised;
+    
+    function close-settings() {
+        root.settings-open = false;
+        root.save-settings();
+    }
 
     keyboard-scope := FocusScope {
         // ---- escape to exit ----
         capture-key-pressed(event) => {
             if (event.text == Key.Escape) {
-                root.close();
+                if root.settings-open {
+                    root.close-settings();
+                } else {
+                    root.close();
+                }
                 accept
             } else {
                 reject
@@ -117,7 +130,7 @@ export component MainWindow inherits Window {
                     root.add-category(name, color);
                 }
                 open-settings => {
-                    root.open-settings();
+                    root.settings-open = true;
                 }
                 prev-week => {
                     root.prev-week();
@@ -215,5 +228,14 @@ export component MainWindow inherits Window {
                 }
             }
         }
+    }
+
+    // drawn last, so it coveres everything
+    if root.settings-open : SettingsPanel {
+        width: 100%;
+        height: 100%;
+
+        close => { root.close-settings(); }
+        reset-colors => { root.reset-colors(); }
     }
 }
