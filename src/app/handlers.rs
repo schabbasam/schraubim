@@ -32,6 +32,7 @@ pub fn wire_all(app: &MainWindow, store: Store) {
     wire_task_untimed   (app, store.clone());
     wire_duplicate_task (app, store.clone(), m.clone());
     wire_delete_task    (app, store.clone());
+    wire_save_settings  (app, store.clone());
 }
 
 
@@ -201,6 +202,7 @@ fn wire_api(app: &MainWindow, store: Store, m: UiMetrics) {
     wire_panel_slot_index(&api, store, m);
     wire_drag_color_calculation(&api);
     wire_color_helpers(&api);
+    wire_brush_helper(&api);
     wire_fit_text(&api);
     wire_weekday_helpers(&api);
 }
@@ -269,6 +271,13 @@ fn wire_color_helpers(api: &Api) {
 
     api.on_is_valid_hex(|hex| {
         Color::from_hex(&hex).is_ok()
+    });
+}
+
+fn wire_brush_helper(api: &Api) {
+    api.on_brush_to_hex(|brush| {
+        let c = brush.color();
+        Color::new(c.red(), c.green(), c.blue()).to_hex().into()
     });
 }
 
@@ -656,6 +665,18 @@ fn wire_delete_task(app: &MainWindow, store: Store) {
         update_all_limits(&store.scheduled);
         finish_edit(&app, &store);
         set_status(&app, "task deleted", false);
+        autosave(&app, &store);
+    });
+}
+
+
+// ---- settings ----
+
+// called when the settings panel closes
+fn wire_save_settings(app: &MainWindow, store: Store) {
+    let weak = app.as_weak();
+    app.on_save_settings(move || {
+        let Some(app) = weak.upgrade() else { return };
         autosave(&app, &store);
     });
 }
