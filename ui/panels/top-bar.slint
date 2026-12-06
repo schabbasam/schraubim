@@ -18,6 +18,7 @@ export component TopBar inherits Rectangle {
     callback prev-week();
     callback next-week();
     callback balance-panel();
+    callback go-to-today();
 
     height: Theme.control-height + 2 * Theme.spacing-medium + 2 * Theme.border-width;
     background: Theme.surface;
@@ -81,14 +82,25 @@ export component TopBar inherits Rectangle {
                 clicked => { root.prev-week(); }
             }
 
-            Text {
-                text: root.week-text + " | "
-                    + root.date-text + " | "
-                    + root.time-text;
-                color: Theme.foreground;
-                font-size: Theme.font-size-medium;
-                font-family: Theme.monospace-font;
-                vertical-alignment: center;
+            Rectangle {
+                // this way it is only as wide as it needs to be
+                width: clock-text.preferred-width;
+
+                clock-text := Text {
+                    text: root.week-text + " | "
+                        + root.date-text + " | "
+                        + root.time-text;
+                    color: today-ta.has-hover ? Theme.accent-hover : Theme.foreground;
+                    font-size: Theme.font-size-medium;
+                    font-family: Theme.monospace-font;
+                    vertical-alignment: center;
+                    animate color { duration: Theme.anim-fast; }
+                }
+
+                today-ta := TouchArea {
+                    mouse-cursor: MouseCursor.pointer;
+                    clicked => { root.go-to-today(); }
+                }
             }
 
             IconButton {

@@ -42,6 +42,7 @@ export component MainWindow inherits Window {
     callback prev-week();
     callback next-week();
     callback balance-panel();
+    callback go-to-today();
 
     in-out property <int> week-offset: 0;
     in-out property <int> editing-id: 0;
@@ -126,6 +127,9 @@ export component MainWindow inherits Window {
                 }
                 balance-panel => {
                     root.balance-panel();
+                }
+                go-to-today => {
+                    root.go-to-today();
                 }
             }
 

@@ -10,6 +10,7 @@ use crate::app::recurrence;
 pub const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const FIRST_MONDAY_FROM_CE: i32 = 1; // 01.01.0001 was a monday
 const SECONDS_PER_MINUTE: u32 = 60;
+const CURRENT_WEEK_OFFSET: i32 = 0;
 
 pub fn current_week_index() -> i64 {
     let today = Local::now().date_naive();
@@ -68,11 +69,24 @@ pub fn wire_week_nav(app: &MainWindow, store: Store) {
     });
 }
 
+// jump back to the current week (click on the clock text)
+fn wire_go_to_today(app: &MainWindow, store: Store) {
+    let weak = app.as_weak();
+    app.on_go_to_today(move || {
+        if let Some(a) = weak.upgrade() {
+            a.set_week_offset(CURRENT_WEEK_OFFSET);
+            update_week(&a);
+            recurrence::materialize_week(&store, a.get_week_offset());
+        }
+    });
+}
+
 // the returned timer must be kept alive for this to work
 pub fn start(app: &MainWindow, store: Store) -> Timer {
     update_clock(app);
     update_week(app);
-    wire_week_nav(app, store);
+    wire_week_nav(app, store.clone());
+    wire_go_to_today(app, store);
 
     let weak = app.as_weak();
     let mut last_day = Local::now().date_naive();
