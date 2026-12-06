@@ -38,6 +38,7 @@ export component TaskAttributes inherits Rectangle {
     callback input-changed();
     callback cancel-edit();
     callback duplicate-task();
+    callback delete-task();
 
     // ---- modes and states ----
     in-out property <bool> edit-mode: false;
@@ -281,9 +282,19 @@ export component TaskAttributes inherits Rectangle {
                     }
                 }
                 
-                if root.edit-mode : Button {
-                    text: "Duplicate";
-                    clicked => { root.duplicate-task(); }
+                if root.edit-mode : HorizontalLayout {
+                    spacing: Theme.spacing-medium;
+
+                    Button {
+                        horizontal-stretch: 1;
+                        text: "Duplicate";
+                        clicked => { root.duplicate-task(); }
+                    }
+                    Button {
+                        horizontal-stretch: 1;
+                        text: "Delete";
+                        clicked => { root.delete-task(); }
+                    }
                 }
 
                 // ---- save/create & cancel button ----

@@ -37,6 +37,7 @@ export component MainWindow inherits Window {
     callback edit-task(int);
     callback cancel-edit();
     callback duplicate-task();
+    callback delete-task();
 
     callback prev-week();
     callback next-week();
@@ -157,6 +158,7 @@ export component MainWindow inherits Window {
                         input-changed => { root.status-message = ""; }
                         cancel-edit() => { root.cancel-edit(); }
                         duplicate-task() => { root.duplicate-task(); }
+                        delete-task() => { root.delete-task(); }
 
                         edit-mode <=> root.edit-mode;
                         status-message <=> root.status-message;
