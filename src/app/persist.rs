@@ -241,7 +241,129 @@ pub fn load(app: &MainWindow, store: &Store) -> Result<(), String> {
     Ok(())
 }
 
+fn restore_task(
+    s: StoredTask, store: &Store, series: &SeriesMap,
+    default: SlintColor, delta: i32, scheduled: bool,
+) -> TaskForm {
+    let duration = normalize_duration(s.duration);
+    
+    // find category whose id mathces stored category
+    let known = store.category_items.iter()
+        .find(|c| s.category > 0 && c.id == s.category);
+    
+    let (category, category_name, color) = match known {
+        Some(c) => (c.id, c.name, c.color),
+        None => (0, SharedString::default(), SharedString::from(s.color)),
+    };
+
+    let color_brush = resolved_color(&color, default);
+    
+    TaskForm {
+        id:             s.id,
+        title:          s.title.into(),
+        column:         if scheduled { s.column.clamp(0, WEEK_DAYS - 1) } else { 0 },
+        week:           if scheduled { s.week.saturating_add(delta) } else { 0 },
+        start_minute:   if scheduled { s.start_minute.clamp(0, DAY_MINUTES - duration) } else { 0 },
+        min_start:      0, // min and max will get recomputed later anyways
+        max_end:        DAY_MINUTES, 
+        description:    s.description.into(),
+        duration,
+        category,
+        category_name,
+        color,
+        color_brush,
+        completed:      s.completed,
+
+        untimed:        scheduled && s.untimed,
+        series:         if scheduled && series.contains_key(&s.series) { s.series } else { 0 },
+        repeat:         s.repeat,
+        repeat_days:    s.repeat_days,
+        repeat_interval: recurrence::normalize_interval(s.repeat_interval),
+    }
+}
+
 fn apply(app: &MainWindow, store: &Store, data: SaveData) {
 
+    // 1. categories
+    // they must be restored first so the tasks can refer to them
+    for c in data.categories {
+        // silently reject invalid hex colors
+        let Ok(color) = Color::from_hex(&c.color) else { continue };
+
+        // skip duplicates if the store has this id
+        if store.category_items.iter().any(|i| i.id as u64 == c.id) { continue; }
+
+        // convert StoredCategory into Category
+        let Ok(cat) = Category::restore(c.id, c.name, color) else { continue };
+        
+        // category_items is the thing for Slint, categories is the stuff saved in Rust
+        store.category_items.push(category_item(&cat));
+        store.categories.borrow_mut().push(cat);
+    }
+    
+    // week offsets were relative to the week of saving
+    // they need to be converted to this week
+    let delta = (data.saved_week - store.base_week) as i32;
+    // saved_week is when the file was written
+    // base_week is the week index now
+    // this difference can be applied to every stored week index
+    
+    // 2. series
+    // empty series store
+    let mut series = SeriesMap::new();
+    for s in data.series {
+        let duration = normalize_duration(s.duration);
+        
+        // rebuild each series and insert them
+        series.insert(s.id, Series {
+            anchor_week: s.anchor_week.saturating_add(delta),
+            mask: s.mask & ALL_DAYS_MASK, // drop invalid bits
+            interval: recurrence::normalize_interval(s.interval),
+            start: s.start.clamp(0, DAY_MINUTES - duration), // keep inside the day
+            duration,
+            skipped: s.skipped.into_iter()
+                .map(|(week, col)| (week.saturating_add(delta), col))
+                .collect(),
+        });
+    }
+
+    // 3. task
+    let default = app.get_default_task_color(); // fallback
+    let mut seen = HashSet::new();
+    let mut highest = 0; // highest id that has been loaded
+    
+    // the three task lists with destination and a flag
+    let groups = [
+        (data.left, &store.left, false),
+        (data.right, &store.right, false),
+        (data.scheduled, &store.scheduled, true),
+    ];
+    for (stored, target, scheduled) in groups {
+        for s in stored {
+            if s.id <= 0 // invalid id
+                || s.title.trim().is_empty() // empty title
+                || !seen.insert(s.id) // duplicate id
+            { continue; } // get skipped
+            
+            highest = highest.max(s.id);
+            target.push(restore_task(s, store, &series, default, delta, scheduled));
+        }
+    }
+    
+    reserve_task_ids(highest as u64);
+    *store.series.borrow_mut() = series; // throw the rebaed series map to the live store
+    
+    // 4. settings
+    if let Some(h) = data.settings.hour_height {
+        let theme = app.global::<Theme>();
+        theme.set_hour_height(h.clamp(
+                theme.get_min_hour_height(),
+                theme.get_max_hour_height(),
+        ));
+    }
+    
+    // finally, update the ui
+    update_all_limits(&store.scheduled);
+    recurrence::materialize_week(store, app.get_week_offset());
 }
 
