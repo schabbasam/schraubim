@@ -10,6 +10,7 @@ use std::path::PathBuf; // returned by data_path()
 use crate::{ MainWindow, TaskForm, Theme };
 use crate::app::handlers::{ category_item, resolved_color };
 use crate::app::layout::{ normalize_duration, update_all_limits, DAY_MINUTES };
+use crate::app::palette::{ self, Palette };
 use crate::app::recurrence::{ self, Series, SeriesMap, ALL_DAYS_MASK, WEEK_DAYS };
 use crate::app::store::Store;
 use crate::core::color::Color;
@@ -103,7 +104,7 @@ struct StoredSeries {
 #[serde(default)] // supplies None when missing
 struct StoredSettings {
     hour_height: Option<f32>,
-    // ill add a lot more later when there is a proper UI settings popup
+    colors: Palette,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -180,6 +181,7 @@ fn snapshot(app: &MainWindow, store: &Store) -> SaveData {
         saved_week: store.base_week,
         settings: StoredSettings {
             hour_height: Some(app.global::<Theme>().get_hour_height()),
+            colors: palette::read(&app.global::<Theme>()),
         },
         categories,
         series,
@@ -354,6 +356,7 @@ fn apply(app: &MainWindow, store: &Store, data: SaveData) {
     *store.series.borrow_mut() = series; // throw the rebaed series map to the live store
     
     // 4. settings
+    palette::apply(&app.global::<Theme>(), &data.settings.colors);
     if let Some(h) = data.settings.hour_height {
         let theme = app.global::<Theme>();
         theme.set_hour_height(h.clamp(
