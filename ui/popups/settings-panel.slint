@@ -6,7 +6,77 @@ import { ColorSliders } from "../pickers/color-sliders.slint";
 
 // one theme color: shows its value, a click expands the sliders
 component ColorRow inherits VerticalLayout {
+    in property <string> label;
+    in-out property <brush> value;
 
+    property <bool> expanded: false;
+    property <string> edit-hex;
+
+    spacing: Theme.spacing-small;
+    
+    // sliders -> theme color (invalid hex never changes the color)
+    changed edit-hex => {
+        if Api.is-valid-hex(root.edit-hex) {
+            root.value = Api.hex-to-color(root.edit-hex);
+        }
+    }
+    
+    // theme color -> sliders
+    changed value => {
+        if root.expanded {
+            root.edit-hex = Api.brush-to-hex(root.value);
+        }
+    }
+
+    Rectangle {
+        height: Theme.control-height;
+        border-radius: Theme.radius-small;
+        background: head-ta.has-hover ? Theme.control-hover : transparent;
+        animate background { duration: Theme.anim-fast; }
+
+        HorizontalLayout {
+            padding-left: Theme.spacing-medium;
+            padding-right: Theme.spacing-medium;
+            padding-top: Theme.spacing-small;
+            padding-bottom: Theme.spacing-small;
+            spacing: Theme.spacing-medium;
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.label;
+                color: Theme.foreground;
+                font-size: Theme.font-size-medium;
+                vertical-alignment: center;
+            }
+            Text {
+                text: Api.brush-to-hex(root.value);
+                color: Theme.foreground-muted;
+                font-size: Theme.font-size-small;
+                font-family: Theme.monospace-font;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                width: Theme.control-height;
+                background: root.value;
+                border-radius: Theme.radius-small;
+                border-width: Theme.border-width;
+                border-color: Theme.border;
+            }
+        }
+
+        head-ta := TouchArea {
+            clicked => {
+                if !root.expanded {
+                    root.edit-hex = Api.brush-to-hex(root.value);
+                }
+                root.expanded = !root.expanded;
+            }
+        }
+    }
+
+    if root.expanded : ColorSliders {
+        hex <=> root.edit-hex;
+    }
 }
 
 export component SettingsPanel inherits Rectangle {
