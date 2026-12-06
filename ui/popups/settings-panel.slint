@@ -80,6 +80,96 @@ component ColorRow inherits VerticalLayout {
 }
 
 export component SettingsPanel inherits Rectangle {
+    callback close();
+    callback reset-colors();
 
+    // dims the whole app behind the card
+    background: Theme.background.with-alpha(Theme.overlay-alpha);
+
+    // swallows all input, so the panel only closes with its buttons
+    TouchArea {}
+
+    Rectangle {
+        width: min(Theme.settings-width, parent.width - 2 * Theme.spacing-large);
+        height: min(content.preferred-height, parent.height - 2 * Theme.spacing-large);
+
+        // center the panel
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        
+        background: Theme.surface-raised;
+        border-width: Theme.popup-border-width;
+        border-color: Theme.popup-border;
+        border-radius: Theme.radius-medium;
+
+        content := VerticalLayout {
+            padding: Theme.spacing-medium;
+            spacing: Theme.spacing-medium;
+
+            // title and close icon
+            HorizontalLayout {
+                Text {
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    text: "Settings";
+                    color: Theme.foreground;
+                    font-size: Theme.font-size-large;
+                    font-weight: Theme.font-weight-medium;
+                }
+                Rectangle {
+                    width: Theme.icon-slot;
+                    Image {
+                        source: @image-url("../assets/icons/x.svg");
+                        colorize: Theme.foreground-muted;
+                    }
+                    TouchArea { clicked => { root.close(); } }
+                }
+            }
+
+            Text {
+                text: "Colors";
+                color: Theme.foreground-muted;
+                font-size: Theme.font-size-small;
+            }
+
+            // scrolls with the mouse wheel when the window is too small
+            Flickable {
+                preferred-height: rows.preferred-height;
+                content-height: rows.preferred-height;
+
+                rows := VerticalLayout {
+                    height: self.preferred-height;
+                    spacing: Theme.spacing-small;
+
+                    ColorRow { label: "Background";     value <=> Theme.background; }
+                    ColorRow { label: "Surface";        value <=> Theme.surface; }
+                    ColorRow { label: "Raised surface"; value <=> Theme.surface-raised; }
+                    ColorRow { label: "Text";           value <=> Theme.foreground; }
+                    ColorRow { label: "Muted text";     value <=> Theme.foreground-muted; }
+                    ColorRow { label: "Accent";         value <=> Theme.accent; }
+                    ColorRow { label: "Border";         value <=> Theme.border; }
+                    ColorRow { label: "Danger";         value <=> Theme.danger; }
+                    ColorRow { label: "Success";        value <=> Theme.success; }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: Theme.spacing-medium;
+
+                Button {
+                    horizontal-stretch: 1;
+                    text: "Reset colors";
+                    clicked => { root.reset-colors(); }
+                }
+
+                Button {
+                    horizontal-stretch: 1;
+                    primary: true;
+                    text: "Close";
+                    clicked => { root.close(); }
+                }
+            }
+        }
+    }
 }
 
