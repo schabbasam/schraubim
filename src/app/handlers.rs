@@ -492,6 +492,8 @@ fn wire_edit_task(app: &MainWindow, store: Store) {
         let Some((_, _, form)) = store.find_task(id) else { return };
 
         store.editing.set(id);
+        app.set_editing_id(id);
+
         app.set_title_input(form.title.clone());
         app.set_description_input(form.description.clone());
         app.set_duration_input(form.duration);
@@ -520,6 +522,7 @@ fn wire_cancel_edit(app: &MainWindow, store: Store) {
 
 fn finish_edit(app: &MainWindow, store: &Store) {
     store.editing.set(0);
+    app.set_editing_id(0);
     app.set_edit_mode(false);
     
     // clear all inputs

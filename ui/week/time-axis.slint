@@ -1,13 +1,56 @@
 
 import { Theme, HorizontalBorder } from "../foundation/theme.slint";
 import { TimeFormat } from "../foundation/time-format.slint";
+import { TaskForm } from "../foundation/types.slint";
 import "../assets/fonts/RobotoMono.ttf";
+
+// a label on the axis at a given minute
+component TimeMarker inherits Rectangle {
+    in property <int> minute: Theme.no-minute;
+    in property <length> scroll-y;
+    in property <length> top-offset;
+    in property <brush> tint: Theme.accent;
+
+    property <float> lightness: root.tint.to-oklch().lightness;
+
+    visible: root.minute != Theme.no-minute;
+    background: root.tint;
+    x: 0px;
+    y: round(root.minute * Theme.hour-height / 60 / 1px) * 1px
+        + root.scroll-y + root.top-offset - self.height / 2;
+    width: Theme.time-axis-width;
+    height: Theme.marker-height;
+
+    Text {
+        text: TimeFormat.hhmm(root.minute);
+        color: root.tint == Theme.accent ? Theme.on-accent
+            : root.lightness > 0.6 ? Theme.background : Theme.foreground;
+
+        font-family: Theme.monospace-font;
+        font-size: Theme.font-size-small;
+
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
 
 export component TimeAxis inherits Rectangle {
     in property <length> scroll-y;
     
     in property <int> marker-start: Theme.no-minute;
     in property <int> marker-end: Theme.no-minute;
+    in property <brush> marker-color: Theme.accent;
+    
+    // the task being edited also gets markers
+    in property <[TaskForm]> tasks;
+    in property <int> editing-id;
+    in property <int> week-offset;
+
+    pure function edited(task: TaskForm) -> bool {
+        return task.id == root.editing-id
+            && task.week == root.week-offset
+            && !task.untimed;
+    }
     
     in property <length> top-offset; // set to WeekGrid.grid-top
     in-out property <bool> untimed-collapsed: true;
@@ -50,25 +93,23 @@ export component TimeAxis inherits Rectangle {
     }
     
     // marker, at the end so it is above the normal markings
-    for m in [root.marker-start, root.marker-end] : Rectangle {
-        visible: m != Theme.no-minute;
-        x: 0px;
-        width: 100%;
-        height: Theme.marker-height;
-        y: round(m * Theme.hour-height / 60 / 1px) * 1px
-            + root.scroll-y + root.top-offset - self.height / 2;
-        background: Theme.accent;
-
-        Text {
-            text: TimeFormat.hhmm(m);
-            color: Theme.on-accent;
-            font-family: Theme.monospace-font;
-            // font weight doesnt work
-            font-size: Theme.font-size-small;
-            
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
+    for m in [root.marker-start, root.marker-end] : TimeMarker {
+        minute: m;
+        scroll-y: root.scroll-y;
+        top-offset: root.top-offset;
+        tint: root.marker-color;
+    }
+    for task in root.tasks : TimeMarker {
+        minute: root.edited(task) ? task.start-minute : Theme.no-minute;
+        scroll-y: root.scroll-y;
+        top-offset: root.top-offset;
+        tint: task.color-brush;
+    }
+    for task in root.tasks : TimeMarker {
+        minute: root.edited(task) ? task.start-minute + task.duration : Theme.no-minute;
+        scroll-y: root.scroll-y;
+        top-offset: root.top-offset;
+        tint: task.color-brush;
     }
 
     // corner above the axis with button to open/close the untimed strip

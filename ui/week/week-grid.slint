@@ -22,6 +22,7 @@ export component WeekGrid inherits VerticalLayout {
 
     out property <int> resize-start: Theme.no-minute;
     out property <int> resize-end: Theme.no-minute;
+    out property <brush> resize-color: Theme.accent;
 
     in property <[string]> day-labels;
     in property <int> today-column: -1;
@@ -176,6 +177,7 @@ export component WeekGrid inherits VerticalLayout {
                         root.resize-pointer-y = py;
                         root.resize-start = s;
                         root.resize-end = e;
+                        root.resize-color = task.color-brush;
                     }
                     resize-finished(id, start, dura) => {
                         root.task-resized(id, start, dura);
