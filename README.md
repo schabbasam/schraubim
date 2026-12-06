@@ -46,10 +46,12 @@ Currently, it is built for desktop in landscape mode only. Since I plan to make 
     - pills to filter categories
     - week navigation
     - auto column balance button
-- Next goals, not implemented yet:
     - recurrence
-    - persistant storage
-    - settings
+    - persistent storage (native app only)
+    - settings (colors for now)
+- Next goals, not implemented yet:
+    - more settings (sizes, spacing)
+    - feature tour
 
 ## Planned features
 
@@ -66,17 +68,15 @@ These are the features I plan to implement in the finished application:
 - **Feature tour:** Add an optional guide to help users discover the application's features and understand where to find them.
 
 Drag & drop and Category work pretty reliably now. The other features still need to be honed and some of them are of lower priority.
-The Recurrence function is my next big goal because it is an important core feature. Most of the other things are fancy extras.
+Recurrence and saving your data are done now. Most of the remaining things are fancy extras.
 
 ## Installation
 
 Download the latest version for your platform from the [Releases](../../releases) page.
 
-Note: the builds don't work right now, but it doesn't matter because it was just the UI anyway (as of now).
-I will fix that later when it is important. 
+Builds are available for Linux, Windows and macOS. The release notes explain how to run them.
 
 You can just look at the web preview. It is pretty much the exact same thing right now, it's just that the performance might not be as smooth.
-Important: Currently, the web preview does not adjust to the browser screen. You may have to zoom via your browser setting to see the whole app.
 
 ## Building from Source
 
