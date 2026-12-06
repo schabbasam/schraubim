@@ -75,6 +75,7 @@ export global Api {
     pure callback rgb-to-hex(int, int, int) -> string;
     pure callback hex-to-color(string) -> color;
     pure callback is-valid-hex(string) -> bool;
+    pure callback brush-to-hex(brush) -> string;
 
     // text, prefix, max length excluding prefix (0 = unlimited)
     pure callback fit-text(string, string, int) -> string;
