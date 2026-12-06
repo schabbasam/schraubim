@@ -86,7 +86,8 @@ struct StoredCategory {
     color: String,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
 struct StoredSeries {
     id: i32,
     anchor_week: i32,
@@ -211,3 +212,36 @@ pub fn save(app: &MainWindow, store: &Store) -> Result<(), String> {
     // only the temp file exists
     fs::rename(&temp, &path).map_err(|e| e.to_string())
 }
+
+// ---- load ----
+
+// no save file is fine (first start), an unreadable is kept aside
+pub fn load(app: &MainWindow, store: &Store) -> Result<(), String> {
+    // no filesystem (wasm) = nothing to load
+    let Some(path) = data_path() else { return Ok(()) };
+
+    // read the file as a string, catch & distinguish the "not found" error
+    let text = match fs::read_to_string(&path) {
+        Ok(t) => t, // normal case
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(()), // first start
+        Err(e) => return Err(e.to_string()), // permissions or something else
+    }
+
+    let data: SaveData = match serde_json::from_str(&text) {
+        Ok(d) if d.version <= FORMAT_VERSION => d, // accepted
+        _ => {
+            // either the json isn't formed correctly or the version is newer than this
+            // lets just move the file aside and start a new one
+            let _ = fs::rename(&path, path.with_extension(CORRUPT_EXT));
+            return Err("save file unreadable, started empty".to_string());
+        }
+    };
+
+    apply(app, store, data);
+    Ok(())
+}
+
+fn apply(app: &MainWindow, store: &Store, data: SaveData) {
+
+}
+
