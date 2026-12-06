@@ -6,6 +6,7 @@ pub mod app;
 
 use slint::{ ModelRc, ComponentHandle };
 use crate::app::handlers;
+use crate::app::persist;
 use crate::app::store::Store;
 use crate::app::layout::DEFAULT_DURATION;
 use crate::app::recurrence::{ MIN_INTERVAL, MAX_INTERVAL };
@@ -34,6 +35,13 @@ pub fn run() -> Result<(), slint::PlatformError> {
     app.set_right_column_tasks(ModelRc::from(store.right.clone()));
     app.set_scheduled_tasks(ModelRc::from(store.scheduled.clone()));
     app.set_categories(ModelRc::from(store.category_items.clone()));
+    
+    // ---- load saved data ----
+    if let Err(e) = persist::load(&app, &store) {
+        eprintln!("error when loading: {e}");
+        app.set_status_message(e.into());
+        app.set_is_error(true);
+    }
 
     // ---- wiring ----
     handlers::wire_all(&app, store.clone());
@@ -44,6 +52,12 @@ pub fn run() -> Result<(), slint::PlatformError> {
     let _clock = crate::app::clock::start(&app, store.clone());
 
     app.run()?;
+
+    // final save
+    if let Err(e) = persist::save(&app, &store) {
+        eprintln!("error when saving: {e}");
+    }
+
     Ok(())
 }
 
