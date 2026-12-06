@@ -51,8 +51,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
     handlers::wire_all(&app, store.clone());
 
     // ---- clock ----
-    // if i understood it correctly, as long as this variable exists
-    // the timer will run
+    // as long as this variable exists, the timer will run
     let _clock = crate::app::clock::start(&app, store.clone());
 
     app.run()?;

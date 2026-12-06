@@ -2,31 +2,54 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Schraubim</title>
     <style>
         html, body {
             margin: 0;
+            padding: 0;
             width: 100%;
             height: 100%;
-            overflow: hidden;
             background: #111024;
+            /* if the browser window is ever smaller than the app's minimum size,
+               scroll instead of silently clipping the UI */
+            overflow: auto;
+            overscroll-behavior: none;
         }
-        canvas {
+
+        /*
+         * Slint (through winit) writes a fixed pixel width/height into the canvas'
+         * inline style whenever it sizes the window (e.g. to the preferred 1280x800).
+         * An inline style beats a normal stylesheet rule, so plain "width: 100%" is
+         * silently ignored. "!important" in the stylesheet beats the inline style.
+         * Slint then sees the canvas size change and re-lays out the UI to match, and
+         * it also keeps the canvas' pixel buffer in sync with devicePixelRatio.
+         */
+        canvas#canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
             display: block;
-            width: 100%;
-            height: 100%;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
+            touch-action: none;
         }
     </style>
 </head>
 <body>
+    <!-- Slint looks up the canvas by this exact id, don't rename it -->
     <canvas id="canvas"></canvas>
 
     <script type="module">
         import init from "./pkg/schraubim.js";
         console.log("starting the wasm...");
-        await init();
-        console.log("schraubim wasm initialized!");
+        try {
+            await init();
+            console.log("schraubim wasm initialized!");
+        } catch (e) {
+            console.error("schraubim failed to start:", e);
+        }
     </script>
 </body>
 </html>
